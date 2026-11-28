@@ -1,3 +1,4 @@
+import { checkLocalNetworkAccess } from '@generac/react-native-local-network-permission';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Device from 'expo-device';
 import * as Linking from 'expo-linking';
@@ -171,7 +172,11 @@ const PairDeviceBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBott
         setVerifiedDevice(null);
         setVerifyingAttemptsCount(0);
         setFetchDeviveInfoAttemptsCount(0);
+        if (!(await checkLocalNetworkAccess())) {
+          throw new Error(t('devices.add.onFetchDeviceInfo.localNetworkDenied'));
+        }
         const deviceInfo = (await fetchDeviceInfo().catch((error) => {
+          pairLogger.error('fetchDeviceInfo failed', error?.code, error?.message, error?.cause);
           if (error.code === 'ECONNABORTED' && error.message?.includes('timeout')) {
             throw new Error(t('devices.add.onFetchDeviceInfo.unavailable'), { cause: error });
           }

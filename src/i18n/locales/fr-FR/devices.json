@@ -6,6 +6,7 @@
       "attempts_other": "Tentative {{count}}/{{max}}…",
       "attempts_zero": "Aucune tentative pour le moment",
       "fail": "Impossible de récupérer les\u00A0données de\u00A0l'appareil.",
+      "localNetworkDenied": "Accès au réseau local refusé.\nAutorisez-le dans les Réglages pour détecter cet appareil.",
       "pending": "Récupération des données",
       "tooManyAttempts_one": "Appareil introuvable sur le réseau par notre service après une\u00A0tentative.",
       "tooManyAttempts_other": "Appareil introuvable sur le réseau par notre service après {{count}}\u00A0tentatives.",

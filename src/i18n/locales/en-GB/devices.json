@@ -6,6 +6,7 @@
       "attempts_other": "Attempt {{count}}/{{max}}…",
       "attempts_zero": "No attempts yet",
       "fail": "Unable to retrieve device\u00A0data.",
+      "localNetworkDenied": "Local network access denied.\nAllow it in Settings to detect this\u00A0device.",
       "pending": "Retrieving data",
       "tooManyAttempts_one": "Unrecognisable device by our service after one\u00A0attempt.",
       "tooManyAttempts_other": "Unrecognisable device by our service after {{count}}\u00A0attempts.",
