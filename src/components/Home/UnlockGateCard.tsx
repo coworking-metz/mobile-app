@@ -3,7 +3,14 @@ import * as Haptics from 'expo-haptics';
 import { isNil } from 'lodash';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleProp, View, ViewStyle, type LayoutChangeEvent } from 'react-native';
+import {
+  AppState,
+  Platform,
+  StyleProp,
+  View,
+  ViewStyle,
+  type LayoutChangeEvent,
+} from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -27,10 +34,10 @@ import { useAppAuth } from '@/context/auth';
 import { useAppUnlockGateOptions } from '@/context/unlock-gate-duration';
 import { theme } from '@/helpers/colors';
 import { HapticFeedbackType, vibrate } from '@/helpers/haptics';
-import { unlockSteelGate } from '@/services/api/services';
 import useAuthStore from '@/stores/auth';
 import useNoticeStore from '@/stores/notice';
 import useSettingsStore from '@/stores/settings';
+import useUnlockGateStore from '@/stores/unlock-gate';
 
 const FILL_BACKGROUND_ANIMATION_DURATION_IN_MS = 300;
 const WARN_ON_SUCCESSIVE_TAPS_COUNT = 3;
@@ -53,9 +60,9 @@ const UnlockCard = ({
   const animation = useRef<LottieView>(null);
   const unlocking = useSharedValue(0);
   const { selectUnlockGateOptions } = useAppUnlockGateOptions();
-  const unlockGateDurationInMs = useSettingsStore((state) => state.unlockGateDurationInMs);
   const [cardWidth, setCardWidth] = useState(0);
-  const [isLoading, setLoading] = useState(false);
+  const unlockGateDurationInMs = useSettingsStore((state) => state.unlockGateDurationInMs);
+  const isLoading = useUnlockGateStore((state) => state.isUnlocking);
   const [isUnlocked, setUnlocked] = useState<boolean | null>(null);
   const [timeLeft, setTimeLeft] = useState<number>(0);
   const [tapHistory, setTapHistory] = useState<string[]>([]);
@@ -68,25 +75,9 @@ const UnlockCard = ({
       setTapHistory([...tapHistory, new Date().toISOString()]);
     }
 
-    setLoading(true);
-    return unlockSteelGate(unlockGateDurationInMs)
-      .then(({ locked }) => {
-        const timeleftInMs = Date.parse(locked) - Date.now();
-        const timeleftBeforeLockInMs =
-          Math.max(timeleftInMs, 2 * FILL_BACKGROUND_ANIMATION_DURATION_IN_MS) -
-          FILL_BACKGROUND_ANIMATION_DURATION_IN_MS;
-        setTimeLeft(timeleftBeforeLockInMs);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        unlocking.value = withSequence(
-          withTiming(1, {
-            duration: FILL_BACKGROUND_ANIMATION_DURATION_IN_MS,
-          }),
-          withTiming(0, {
-            duration: timeleftBeforeLockInMs,
-            easing: Easing.linear,
-          }),
-        );
-      })
+    return useUnlockGateStore
+      .getState()
+      .unlock(unlockGateDurationInMs)
       .catch((error) => {
         noticeStore
           .addError(error, {
@@ -98,20 +89,49 @@ const UnlockCard = ({
             },
           })
           .catch(() => {});
-      })
-      .finally(() => {
-        setLoading(false);
       });
-  }, [
-    disabled,
-    isLoading,
-    noticeStore,
-    t,
-    unlocking,
-    unlockGateDurationInMs,
-    tapHistory,
-    lastWarning,
-  ]);
+  }, [disabled, isLoading, noticeStore, t, unlockGateDurationInMs, tapHistory, lastWarning]);
+
+  // Driven by the store so beacon unlocks in background animate too.
+  useEffect(() => {
+    const animateUntil = (lockedAt: string | null, withHaptic: boolean) => {
+      const timeleftInMs = lockedAt ? Date.parse(lockedAt) - Date.now() : 0;
+      if (timeleftInMs <= 0) return;
+
+      const timeleftBeforeLockInMs =
+        Math.max(timeleftInMs, 2 * FILL_BACKGROUND_ANIMATION_DURATION_IN_MS) -
+        FILL_BACKGROUND_ANIMATION_DURATION_IN_MS;
+      setTimeLeft(timeleftBeforeLockInMs);
+      if (withHaptic && AppState.currentState === 'active') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+      unlocking.value = withSequence(
+        withTiming(1, {
+          duration: FILL_BACKGROUND_ANIMATION_DURATION_IN_MS,
+        }),
+        withTiming(0, {
+          duration: timeleftBeforeLockInMs,
+          easing: Easing.linear,
+        }),
+      );
+    };
+
+    // fireImmediately passes previous === current: catch up on mount without haptic.
+    const unsubscribe = useUnlockGateStore.subscribe(
+      (state) => state.lockedAt,
+      (lockedAt, previous) => animateUntil(lockedAt, lockedAt !== previous),
+      { fireImmediately: true },
+    );
+    // Reanimated frames pause in background: resync the countdown on resume.
+    const appStateSubscription = AppState.addEventListener('change', (status) => {
+      if (status === 'active') animateUntil(useUnlockGateStore.getState().lockedAt, false);
+    });
+
+    return () => {
+      unsubscribe();
+      appStateSubscription.remove();
+    };
+  }, [unlocking]);
 
   const onOpenOptionsSheet = useCallback(() => {
     vibrate(HapticFeedbackType.Medium);

@@ -1,9 +1,11 @@
 import { createAsyncStorage } from './async-storage';
 import * as Sentry from '@sentry/react-native';
+import axios from 'axios';
 import { create } from 'zustand';
 import { createJSONStorage, persist, subscribeWithSelector } from 'zustand/middleware';
 import { log } from '@/helpers/logger';
-import { ApiBeaconRegion } from '@/services/api/services';
+import { ApiBeaconRegion, unlockSteelGate } from '@/services/api/services';
+import { API_BASE_URL, APP_NAME, APP_VERSION } from '@/services/environment';
 
 type BeaconRegionState = 'inside' | 'outside';
 
@@ -28,6 +30,9 @@ interface UnlockGateState {
    * Used to enforce a cooldown between attempts.
    */
   lastAttemptAt: number | null;
+  isUnlocking: boolean;
+  lockedAt: string | null;
+  unlock: (duration: number | null, token?: string) => Promise<{ locked: string }>;
   clear: () => Promise<void>;
 
   /** DEBUG variables */
@@ -43,13 +48,42 @@ const useUnlockGateStore = create<UnlockGateState>()(
         beaconRegion: null,
         lastRegionState: null,
         lastAttemptAt: null,
+        isUnlocking: false,
+        lockedAt: null,
         shouldUnlock: false,
         minRetryIntervalInMs: 60_000,
+        unlock: async (duration, token) => {
+          set({ isUnlocking: true });
+          try {
+            const data = token
+              ? await axios
+                  .post<{ locked: string }>(
+                    '/api/on-premise/unlock-gate',
+                    { duration },
+                    {
+                      baseURL: API_BASE_URL,
+                      headers: {
+                        Authorization: `Bearer ${token}`,
+                        'X-APP-NAME': APP_NAME,
+                        'X-APP-VERSION': APP_VERSION,
+                      },
+                    },
+                  )
+                  .then((response) => response.data)
+              : await unlockSteelGate(duration);
+            set({ lockedAt: data.locked });
+            return data;
+          } finally {
+            set({ isUnlocking: false });
+          }
+        },
         clear: async () => {
           set({
             beaconRegion: null,
             lastRegionState: null,
             lastAttemptAt: null,
+            isUnlocking: false,
+            lockedAt: null,
             shouldUnlock: false,
             minRetryIntervalInMs: 60_000,
           });

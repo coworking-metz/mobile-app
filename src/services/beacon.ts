@@ -1,4 +1,3 @@
-import axios from 'axios';
 import * as Device from 'expo-device';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
@@ -8,12 +7,7 @@ import {
   type RegionStateChangedEvent,
 } from 'react-native-beacon-kit';
 import { log } from '@/helpers/logger';
-import {
-  API_BASE_URL,
-  APP_NAME,
-  APP_VERSION,
-  IS_GATE_UNLOCK_ON_APPROACH_ENABLED,
-} from '@/services/environment';
+import { IS_GATE_UNLOCK_ON_APPROACH_ENABLED } from '@/services/environment';
 import { HTTP } from '@/services/http';
 import useAuthStore from '@/stores/auth';
 import useSettingsStore from '@/stores/settings';
@@ -152,18 +146,12 @@ const handleRegionStateChanged = async ({
 
     const duration = useSettingsStore.getState().unlockGateDurationInMs;
     if (useUnlockGateStore.getState().shouldUnlock) {
-      await axios.post(
-        '/api/on-premise/unlock-gate',
-        { duration },
-        {
-          baseURL: API_BASE_URL,
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'X-APP-NAME': APP_NAME,
-            'X-APP-VERSION': APP_VERSION,
-          },
-        },
-      );
+      await useUnlockGateStore.getState().unlock(duration, token);
+    } else {
+      // Dry-run: animates UnlockGateCard without opening the real gate.
+      useUnlockGateStore.setState({
+        lockedAt: new Date(Date.now() + duration).toISOString(),
+      });
     }
 
     const respondedAt = Date.now();

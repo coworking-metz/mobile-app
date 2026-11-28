@@ -199,7 +199,17 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
                   }
                 />
               </ServiceRow>
-              <ServiceRow label="lastAttemptAt" style={tw`px-0`}>
+              <ServiceRow
+                description="reset"
+                label="lastAttemptAt"
+                renderDescription={(description) => (
+                  <AppText
+                    style={tw`text-sm font-normal text-amber-500`}
+                    onPress={() => useUnlockGateStore.setState({ lastAttemptAt: null })}>
+                    {description}
+                  </AppText>
+                )}
+                style={tw`px-0`}>
                 <AppTextField
                   readOnly
                   autoCapitalize="none"
@@ -214,7 +224,17 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
                   }
                 />
               </ServiceRow>
-              <ServiceRow label="lastRegionState" style={tw`px-0`}>
+              <ServiceRow
+                description="reset"
+                label="lastRegionState"
+                renderDescription={(description) => (
+                  <AppText
+                    style={tw`text-sm font-normal text-amber-500`}
+                    onPress={() => useUnlockGateStore.setState({ lastRegionState: null })}>
+                    {description}
+                  </AppText>
+                )}
+                style={tw`px-0`}>
                 <AppTextField
                   readOnly
                   autoCapitalize="none"
