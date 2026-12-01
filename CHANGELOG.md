@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+### Fixed
+
+- Prompt user to give local network permissions when adding new device.
+
 ## [2026.11.1] - 2026-11-26
 
 ### Added
