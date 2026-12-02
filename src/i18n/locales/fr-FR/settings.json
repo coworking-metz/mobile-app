@@ -22,9 +22,17 @@
   "home": {
     "unlockGateOptions": {
       "beacon": {
+        "commute": {
+          "description": "affecte le rayon de détection",
+          "label": "Mode de déplacement"
+        },
         "description": "Lorsque activée, le portail se déverrouille automatiquement sans avoir besoin d'ouvrir l'application.\n\nDes <0>autorisations</0> supplémentaires sont nécessaires, comme l'accès au Bluetooth et à la localisation en permanence.",
         "hint": "à l'approche",
         "label": "Déverrouiller automatiquement",
+        "notify": {
+          "description": "à chaque déverrouillage automatique",
+          "label": "Recevoir une notification"
+        },
         "title": "Expérimental",
         "unavailable": "Cette fonctionnalité n'est disponible que sur des appareils physiques équipés du Bluetooth."
       },
