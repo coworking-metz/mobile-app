@@ -6,8 +6,8 @@ import {
   type BeaconRegion,
   type RegionStateChangedEvent,
 } from 'react-native-beacon-kit';
+import { CommutingMode } from '@/helpers/commute';
 import { log } from '@/helpers/logger';
-import { IS_GATE_UNLOCK_ON_APPROACH_ENABLED } from '@/services/environment';
 import { HTTP } from '@/services/http';
 import useAuthStore from '@/stores/auth';
 import useSettingsStore from '@/stores/settings';
@@ -32,6 +32,44 @@ const scheduleNotification = async (title: string, body: string): Promise<void> 
   } catch (error) {
     beaconLogger.error('Failed to schedule notification', error);
   }
+};
+
+// Except by bike, the region fires too far away, so we range until close enough.
+const ON_FOOT_UNLOCK_DISTANCE_IN_M = 5;
+// iOS grants ~10s of background execution after a region wake: unlock anyway before it ends.
+const ON_FOOT_RANGING_TIMEOUT_MS = 8_000;
+
+// Resolves with the distance that got under the threshold, or null on timeout/failure.
+const waitUntilCloseEnough = async (region: BeaconRegion): Promise<number | null> => {
+  const { default: Beacon } = await import('react-native-beacon-kit');
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (distance: number | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      subscription.remove();
+      void Beacon.stopRanging(region).catch(() => {});
+      resolve(distance);
+    };
+
+    const timer = setTimeout(() => finish(null), ON_FOOT_RANGING_TIMEOUT_MS);
+    const subscription = Beacon.onBeaconsRanged(({ region: rangedRegion, beacons }) => {
+      if (rangedRegion.identifier !== region.identifier) return;
+      // Negative distances mean the estimate isn't available yet.
+      const distances = beacons.map(({ distance }) => distance).filter((d) => d >= 0);
+      if (!distances.length) return;
+      const closest = Math.min(...distances);
+      beaconLogger.debug(`Region ${region.identifier} ranged at ${closest.toFixed(1)}m`);
+      if (closest <= ON_FOOT_UNLOCK_DISTANCE_IN_M) finish(closest);
+    });
+
+    Beacon.startRanging(region).catch((error) => {
+      beaconLogger.error('Beacon.startRanging failed', error);
+      finish(null);
+    });
+  });
 };
 
 // Reference point for the timing breadcrumbs logged below.
@@ -130,6 +168,18 @@ const handleRegionStateChanged = async ({
     );
     return;
   }
+
+  // Only cyclists unlock on first detection; everyone else waits until close enough.
+  if (useSettingsStore.getState().commutingMode !== CommutingMode.CYCLING) {
+    const distance = await waitUntilCloseEnough(region);
+    beaconLogger.info(
+      'Beacon: approche à pied',
+      distance === null
+        ? `seuil de ${ON_FOOT_UNLOCK_DISTANCE_IN_M}m non atteint en ${ON_FOOT_RANGING_TIMEOUT_MS}ms, déverrouillage quand même`
+        : `à ${distance.toFixed(1)}m après +${Date.now() - eventReceivedAt}ms`,
+    );
+  }
+
   // Recorded before attempting so a crash mid-request still counts toward the cooldown.
   useUnlockGateStore.setState({ lastAttemptAt: eventReceivedAt });
 
@@ -160,11 +210,13 @@ const handleRegionStateChanged = async ({
       `+${authHydratedAt - eventReceivedAt}ms hydratation auth`,
       `+${tokenObtainedAt - authHydratedAt}ms token`,
       `+${respondedAt - tokenObtainedAt}ms HTTP`,
-      `total +${respondedAt - moduleLoadedAt}ms depuis chargement JS`,
+      `total +${respondedAt - eventReceivedAt}ms depuis réception de l'événement`,
       // `triggered=${result.triggered}`,
     ].join(' | ');
     beaconLogger.info('Beacon: portail déverrouillé', successMessage);
-    await scheduleNotification('Portail déverrouillé', successMessage);
+    if (useSettingsStore.getState().withGateUnlockNotification) {
+      await scheduleNotification('Portail déverrouillé', successMessage);
+    }
   } catch (error) {
     const failedAt = Date.now();
     const failureMessage = `+${failedAt - moduleLoadedAt}ms depuis chargement JS | ${
@@ -296,7 +348,7 @@ export const requestBeaconLocationPermission = async (): Promise<boolean> => {
 };
 
 export const bootstrapBeaconScan = async () => {
-  if (IS_GATE_UNLOCK_ON_APPROACH_ENABLED && Device.isDevice) {
+  if (Device.isDevice) {
     await bootBeacon();
   }
 };

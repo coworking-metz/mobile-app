@@ -39,5 +39,3 @@ export const MANAGER_BASE_URL =
   process.env.EXPO_PUBLIC_MANAGER_BASE_URL || 'https://manager.coworking-metz.fr';
 
 export const SUPPORT_EMAIL = 'contact@coworking-metz.fr';
-
-export const IS_GATE_UNLOCK_ON_APPROACH_ENABLED = IS_DEV;

@@ -1,6 +1,5 @@
 import * as Calendar from 'expo-calendar';
 import * as Location from 'expo-location';
-import { compact } from 'lodash';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
@@ -18,7 +17,6 @@ import { useAppUnlockGateOptions } from '@/context/unlock-gate-duration';
 import { requestBluetoothPermission } from '@/helpers/label-printer';
 import useAppScreen from '@/helpers/screen';
 import { requestBeaconLocationPermission } from '@/services/beacon';
-import { IS_GATE_UNLOCK_ON_APPROACH_ENABLED } from '@/services/environment';
 
 const Privacy = () => {
   useDeviceContext(tw);
@@ -118,46 +116,38 @@ const Privacy = () => {
           />
         </ServiceRow>
 
-        {IS_GATE_UNLOCK_ON_APPROACH_ENABLED && (
-          <>
-            <ServiceRow
-              withBottomDivider
-              description={t('privacy.permissions.location.description')}
-              label={t('privacy.permissions.location.label')}
-              prefixIcon="map-marker-outline"
-              renderDescription={(descriptionText, disabled) => (
-                <Trans
-                  components={[
-                    <AppText
-                      key="unlock-gate-options"
-                      style={tw`text-amber-500`}
-                      onPress={selectUnlockGateOptions}
-                    />,
-                  ]}
-                  defaults={descriptionText}
-                  parent={AppText}
-                  style={[
-                    tw`text-sm font-normal text-slate-500 dark:text-neutral-500`,
-                    disabled && tw`opacity-40`,
-                  ]}
-                />
-              )}
-              style={tw`px-3`}>
-              <AppSwitch
-                value={locationState?.granted}
-                onValueChange={onLocationPermissionsPress}
-              />
-            </ServiceRow>
-          </>
-        )}
+        <ServiceRow
+          withBottomDivider
+          description={t('privacy.permissions.location.description')}
+          label={t('privacy.permissions.location.label')}
+          prefixIcon="map-marker-outline"
+          renderDescription={(descriptionText, disabled) => (
+            <Trans
+              components={[
+                <AppText
+                  key="unlock-gate-options"
+                  style={tw`text-amber-500`}
+                  onPress={selectUnlockGateOptions}
+                />,
+              ]}
+              defaults={descriptionText}
+              parent={AppText}
+              style={[
+                tw`text-sm font-normal text-slate-500 dark:text-neutral-500`,
+                disabled && tw`opacity-40`,
+              ]}
+            />
+          )}
+          style={tw`px-3`}>
+          <AppSwitch value={locationState?.granted} onValueChange={onLocationPermissionsPress} />
+        </ServiceRow>
 
         <ServiceRow
           withBottomDivider
-          description={compact([
+          description={[
             t('privacy.permissions.bluetooth.description.printer'),
-            IS_GATE_UNLOCK_ON_APPROACH_ENABLED &&
-              t('privacy.permissions.bluetooth.description.beacon'),
-          ]).join('\n\n')}
+            t('privacy.permissions.bluetooth.description.beacon'),
+          ].join('\n\n')}
           label={t('privacy.permissions.bluetooth.label')}
           prefixIcon="bluetooth"
           renderDescription={(descriptionText, disabled) => (
