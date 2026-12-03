@@ -227,6 +227,15 @@
     "label": "Services"
   },
   "unlockGate": {
+    "handsfree": {
+      "onFail": {
+        "title": "Hands-free unlock failed"
+      },
+      "onUnlocked": {
+        "description": "for {{duration}}",
+        "title": "Gate unlocked"
+      }
+    },
     "label": {
       "firstLine": "Unlock",
       "secondLine": "front gate"

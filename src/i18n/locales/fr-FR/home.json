@@ -237,6 +237,15 @@
     "label": "Services"
   },
   "unlockGate": {
+    "handsfree": {
+      "onFail": {
+        "title": "Échec du déverrouillage automatique"
+      },
+      "onUnlocked": {
+        "description": "pendant {{duration}}",
+        "title": "Portail déverrouillé"
+      }
+    },
     "label": {
       "firstLine": "Déverrouiller",
       "secondLine": "le portail"

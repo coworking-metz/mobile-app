@@ -63,7 +63,9 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
   const [isNotificationGranted, setNotificationGranted] = useState<boolean | null>(null);
   const activeSince = useAppState();
   const renderPermissionsBottomSheet = useAppPermissions();
-  const withGateUnlockNotification = useSettingsStore((state) => state.withGateUnlockNotification);
+  const withGateUnlockOnApproachNotification = useSettingsStore(
+    (state) => state.withGateUnlockOnApproachNotification,
+  );
   const isInBeaconRange = useUnlockGateStore(
     (state) => withGateUnlockOnApproach && state.lastRegionState === 'inside',
   );
@@ -112,10 +114,10 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
       .catch(() => setNotificationGranted(false));
   }, [activeSince]);
 
-  const onToggleGateUnlockNotification = useCallback(
+  const onToggleGateUnlockOnApproachNotification = useCallback(
     async (willEnable: boolean) => {
       if (!willEnable) {
-        useSettingsStore.setState({ withGateUnlockNotification: false });
+        useSettingsStore.setState({ withGateUnlockOnApproachNotification: false });
         return;
       }
       const { granted, canAskAgain } = await Notifications.requestPermissionsAsync();
@@ -123,7 +125,7 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
       if (!granted && !canAskAgain) {
         renderPermissionsBottomSheet();
       }
-      useSettingsStore.setState({ withGateUnlockNotification: granted });
+      useSettingsStore.setState({ withGateUnlockOnApproachNotification: granted });
     },
     [renderPermissionsBottomSheet],
   );
@@ -245,8 +247,8 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
           style={tw`px-0`}>
           <AppSwitch
             disabled={!isBeaconMonitoringAvailable}
-            value={withGateUnlockNotification && !!isNotificationGranted}
-            onValueChange={onToggleGateUnlockNotification}
+            value={withGateUnlockOnApproachNotification && !!isNotificationGranted}
+            onValueChange={onToggleGateUnlockOnApproachNotification}
           />
         </ServiceRow>
         <ServiceRow
