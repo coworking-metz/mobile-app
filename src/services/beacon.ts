@@ -8,6 +8,8 @@ import {
 } from 'react-native-beacon-kit';
 import { CommutingMode } from '@/helpers/commute';
 import { log } from '@/helpers/logger';
+import i18n, { formatDuration } from '@/i18n';
+import { IS_DEV } from '@/services/environment';
 import { HTTP } from '@/services/http';
 import useAuthStore from '@/stores/auth';
 import useSettingsStore from '@/stores/settings';
@@ -23,9 +25,11 @@ const scheduleNotification = async (title: string, body: string): Promise<void> 
       content: {
         title,
         body,
-        data: {
-          pathname: `/settings/logs/${new Date().toISOString().slice(0, 10)}`,
-        },
+        ...(IS_DEV && {
+          data: {
+            pathname: `/settings/logs/${new Date().toISOString().slice(0, 10)}`,
+          },
+        }),
       },
       trigger: null,
     });
@@ -136,16 +140,16 @@ const handleRegionStateChanged = async ({
 
   if (state !== 'inside') {
     beaconLogger.debug(
-      'Beacon: sortie de région',
-      `${region.identifier} -> outside (+${sinceModuleLoadMs}ms depuis chargement JS)`,
+      'region exited',
+      `${region.identifier} -> outside (+${sinceModuleLoadMs}ms since module load)`,
     );
     return;
   }
 
   if (previousState === 'inside') {
     beaconLogger.debug(
-      'Beacon: entrée répétée (ignorée)',
-      `${region.identifier} déjà "inside" (+${sinceModuleLoadMs}ms) — probablement un réveil d'écran. unlockSteelGate() non appelé.`,
+      'repeated entry (ignored)',
+      `${region.identifier} already "inside" (+${sinceModuleLoadMs}ms), likely a screen wake. unlockSteelGate() not called.`,
     );
     return;
   }
@@ -173,10 +177,10 @@ const handleRegionStateChanged = async ({
   if (useSettingsStore.getState().commutingMode !== CommutingMode.CYCLING) {
     const distance = await waitUntilCloseEnough(region);
     beaconLogger.info(
-      'Beacon: approche à pied',
+      'Approaching gate on foot',
       distance === null
-        ? `seuil de ${ON_FOOT_UNLOCK_DISTANCE_IN_M}m non atteint en ${ON_FOOT_RANGING_TIMEOUT_MS}ms, déverrouillage quand même`
-        : `à ${distance.toFixed(1)}m après +${Date.now() - eventReceivedAt}ms`,
+        ? `threshold of ${ON_FOOT_UNLOCK_DISTANCE_IN_M}m not reached in ${ON_FOOT_RANGING_TIMEOUT_MS}ms, unlocking anyway`
+        : `at ${distance.toFixed(1)}m after +${Date.now() - eventReceivedAt}ms`,
     );
   }
 
@@ -206,24 +210,35 @@ const handleRegionStateChanged = async ({
 
     const respondedAt = Date.now();
 
-    const successMessage = [
-      `+${authHydratedAt - eventReceivedAt}ms hydratation auth`,
+    const timings = [
+      `+${authHydratedAt - eventReceivedAt}ms auth hydration`,
       `+${tokenObtainedAt - authHydratedAt}ms token`,
       `+${respondedAt - tokenObtainedAt}ms HTTP`,
-      `total +${respondedAt - eventReceivedAt}ms depuis réception de l'événement`,
-      // `triggered=${result.triggered}`,
+      `total +${respondedAt - eventReceivedAt}ms since region event`,
     ].join(' | ');
-    beaconLogger.info('Beacon: portail déverrouillé', successMessage);
-    if (useSettingsStore.getState().withGateUnlockNotification) {
-      await scheduleNotification('Portail déverrouillé', successMessage);
+    beaconLogger.info('gate unlocked', timings);
+    if (useSettingsStore.getState().withGateUnlockOnApproachNotification) {
+      await scheduleNotification(
+        i18n.t('home.unlockGate.handsfree.onUnlocked.title'),
+        [
+          i18n.t('home.unlockGate.handsfree.onUnlocked.description', {
+            duration: formatDuration(duration),
+          }),
+          IS_DEV && timings,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      );
     }
   } catch (error) {
     const failedAt = Date.now();
-    const failureMessage = `+${failedAt - moduleLoadedAt}ms depuis chargement JS | ${
-      error instanceof Error ? error.message : String(error)
-    }`;
-    beaconLogger.error('Beacon: échec du déverrouillage', failureMessage, error);
-    await scheduleNotification('Échec du déverrouillage', failureMessage);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const timing = `+${failedAt - moduleLoadedAt}ms since module load`;
+    beaconLogger.error('unlock failed', `${timing} | ${errorMessage}`, error);
+    await scheduleNotification(
+      i18n.t('home.unlockGate.handsfree.onFail.title'),
+      [errorMessage, IS_DEV && timing].filter(Boolean).join('\n'),
+    );
   } finally {
     delete HTTP.defaults.headers.common.Authorization;
   }
@@ -233,7 +248,7 @@ const handleMonitoringFailed = async (event: BeaconFailureEvent): Promise<void> 
   const identifier =
     event.region?.identifier ?? useUnlockGateStore.getState().beaconRegion?.identifier ?? 'unknown';
   beaconLogger.error(`Monitoring failed for ${identifier}: ${event.code} - ${event.message}`);
-  beaconLogger.warn('Beacon: monitoring en échec', `${event.code}: ${event.message}`);
+  beaconLogger.warn('monitoring failed', `${event.code}: ${event.message}`);
 };
 
 type BeaconModule = typeof import('react-native-beacon-kit').default;

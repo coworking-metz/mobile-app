@@ -72,8 +72,7 @@ interface SettingsState {
    * auto-unlock the gate when entering range.
    */
   withGateUnlockOnApproach: boolean;
-  /** Whether a local notification is shown each time the gate auto-unlocks. */
-  withGateUnlockNotification: boolean;
+  withGateUnlockOnApproachNotification: boolean;
   apiBaseUrl: string | null;
   areTokensInAsyncStorage: boolean;
   clear: () => Promise<void>;
@@ -100,7 +99,7 @@ const defaultSettingsState: Omit<SettingsState, 'hydrated' | 'clear'> = {
   },
   unlockGateDurationInMs: 3_000,
   withGateUnlockOnApproach: false,
-  withGateUnlockNotification: true,
+  withGateUnlockOnApproachNotification: true,
   apiBaseUrl: null,
   areTokensInAsyncStorage: false,
 };
