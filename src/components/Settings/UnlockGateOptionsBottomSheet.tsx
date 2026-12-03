@@ -21,7 +21,6 @@ import AppBottomSheet, {
 import AppSegmentedControl from '@/components/AppSegmentedControl';
 import AppSwitch from '@/components/AppSwitch';
 import AppText from '@/components/AppText';
-import AppTextField from '@/components/AppTextField';
 import AppTextLink from '@/components/AppTextLink';
 import CommutingModeSegmentedControl from '@/components/CommutingModeSegmentedControl';
 import Divider from '@/components/Divider';
@@ -36,7 +35,6 @@ import { requestBluetoothPermission } from '@/helpers/label-printer';
 import { formatDuration } from '@/i18n';
 import { getUnlockSteelGateOptions } from '@/services/api/services';
 import { isBeaconMonitoringAvailable, requestBeaconLocationPermission } from '@/services/beacon';
-import { IS_DEV } from '@/services/environment';
 import { onPremiseQueryKeys } from '@/services/query';
 import useSettingsStore from '@/stores/settings';
 import useUnlockGateStore from '@/stores/unlock-gate';
@@ -229,77 +227,6 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
         />
         <CommutingModeSegmentedControl />
       </View>
-
-      {IS_DEV && (
-        <>
-          <Divider style={tw`mb-3 mt-6`} />
-          <ServiceRow label="shouldUnlock" style={tw`px-0`}>
-            <AppSwitch
-              value={useUnlockGateStore((state) => state.shouldUnlock)}
-              onValueChange={(shouldUnlock) => useUnlockGateStore.setState({ shouldUnlock })}
-            />
-          </ServiceRow>
-          <ServiceRow label="minRetryIntervalInMs" style={tw`px-0`}>
-            <AppTextField
-              autoCapitalize="none"
-              keyboardType="numeric"
-              value={useUnlockGateStore((state) => `${state.minRetryIntervalInMs}`) ?? ''}
-              onChangeText={(minRetryIntervalInMs) =>
-                useUnlockGateStore.setState({
-                  minRetryIntervalInMs: Number(minRetryIntervalInMs),
-                })
-              }
-            />
-          </ServiceRow>
-          <ServiceRow
-            description="reset"
-            label="lastAttemptAt"
-            renderDescription={(description) => (
-              <AppText
-                style={tw`text-sm font-normal text-amber-500`}
-                onPress={() => useUnlockGateStore.setState({ lastAttemptAt: null })}>
-                {description}
-              </AppText>
-            )}
-            style={tw`px-0`}>
-            <AppTextField
-              readOnly
-              autoCapitalize="none"
-              keyboardType="numeric"
-              value={useUnlockGateStore((state) =>
-                state.lastAttemptAt ? `${state.lastAttemptAt}` : '',
-              )}
-              onChangeText={(lastAttemptAt) =>
-                useUnlockGateStore.setState({
-                  lastAttemptAt: lastAttemptAt ? Number(lastAttemptAt) : null,
-                })
-              }
-            />
-          </ServiceRow>
-          <ServiceRow
-            description="reset"
-            label="lastRegionState"
-            renderDescription={(description) => (
-              <AppText
-                style={tw`text-sm font-normal text-amber-500`}
-                onPress={() => useUnlockGateStore.setState({ lastRegionState: null })}>
-                {description}
-              </AppText>
-            )}
-            style={tw`px-0`}>
-            <AppTextField
-              readOnly
-              autoCapitalize="none"
-              value={useUnlockGateStore((state) => state.lastRegionState ?? '')}
-              onChangeText={(lastRegionState) =>
-                useUnlockGateStore.setState({
-                  lastRegionState: (lastRegionState as never) || null,
-                })
-              }
-            />
-          </ServiceRow>
-        </>
-      )}
     </AppBottomSheet>
   );
 };
