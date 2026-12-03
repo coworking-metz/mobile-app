@@ -11,6 +11,7 @@ import React, {
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import Animated, { FadeIn, FadeOut, type CSSAnimationProperties } from 'react-native-reanimated';
 import tw from 'twrnc';
 import GateApproachAnimation from '@/components/Animations/GateApproachAnimation';
 import AppAlert from '@/components/AppAlert';
@@ -41,6 +42,15 @@ import useUnlockGateStore from '@/stores/unlock-gate';
 
 const UNLOCK_GATE_DURATIONS_IN_MS = [3_000, 6_000, 12_000];
 const UNLOCK_GATE_OPTIONS_STALE_TIME = 24 * 60 * 60 * 1000; // 24 hours
+const BEACON_PING_ANIMATION: CSSAnimationProperties = {
+  animationName: {
+    from: { opacity: 0.75, transform: [{ scale: 1 }] },
+    to: { opacity: 0, transform: [{ scale: 2.5 }] },
+  },
+  animationDuration: '1.5s',
+  animationIterationCount: 'infinite',
+  animationTimingFunction: 'ease-out',
+};
 
 const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
   AppBottomSheetRef,
@@ -54,6 +64,9 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
   const activeSince = useAppState();
   const renderPermissionsBottomSheet = useAppPermissions();
   const withGateUnlockNotification = useSettingsStore((state) => state.withGateUnlockNotification);
+  const isInBeaconRange = useUnlockGateStore(
+    (state) => withGateUnlockOnApproach && state.lastRegionState === 'inside',
+  );
 
   const bottomSheetRef = useRef<AppBottomSheetRef | null>(null);
   useImperativeHandle(forwardedRef, () => bottomSheetRef.current as AppBottomSheetRef);
@@ -169,6 +182,22 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
           ]}
           loading={isFetchingOptions}
         />
+        {isInBeaconRange && (
+          <Animated.View
+            entering={FadeIn}
+            exiting={FadeOut}
+            style={tw`ml-auto mr-2 flex flex-row items-center gap-2`}>
+            <AppText style={tw`text-xs font-normal text-emerald-600 dark:text-emerald-500`}>
+              {t('settings.home.unlockGateOptions.beacon.inRange')}
+            </AppText>
+            <View style={tw`size-2`}>
+              <Animated.View
+                style={[tw`absolute inset-0 rounded-full bg-emerald-500`, BEACON_PING_ANIMATION]}
+              />
+              <View style={tw`size-2 rounded-full bg-emerald-600 dark:bg-emerald-700`} />
+            </View>
+          </Animated.View>
+        )}
       </SectionTitle>
       <GateApproachAnimation
         accessibilityLabel={t('settings.home.unlockGateOptions.beacon.label')}

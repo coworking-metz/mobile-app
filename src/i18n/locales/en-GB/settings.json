@@ -28,6 +28,7 @@
         },
         "description": "When enabled, the gate automatically unlocks without having to open the app.\n\nAdditional <0>permissions</0> are required, such as access to Bluetooth and location at all times.",
         "hint": "on approach",
+        "inRange": "Nearby",
         "label": "Hands-free unlock",
         "notify": {
           "description": "on each automatic unlock",
