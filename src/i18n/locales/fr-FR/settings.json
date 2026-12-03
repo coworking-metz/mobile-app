@@ -28,6 +28,7 @@
         },
         "description": "Lorsque activée, le portail se déverrouille automatiquement sans avoir besoin d'ouvrir l'application.\n\nDes <0>autorisations</0> supplémentaires sont nécessaires, comme l'accès au Bluetooth et à la localisation en permanence.",
         "hint": "à l'approche",
+        "inRange": "À proximité",
         "label": "Déverrouiller automatiquement",
         "notify": {
           "description": "à chaque déverrouillage automatique",
