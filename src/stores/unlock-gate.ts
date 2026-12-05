@@ -36,8 +36,6 @@ interface UnlockGateState {
   clear: () => Promise<void>;
 
   /** DEBUG variables */
-  shouldUnlock?: boolean;
-  minRetryIntervalInMs: number;
 }
 
 const useUnlockGateStore = create<UnlockGateState>()(
@@ -50,8 +48,6 @@ const useUnlockGateStore = create<UnlockGateState>()(
         lastAttemptAt: null,
         isUnlocking: false,
         lockedAt: null,
-        shouldUnlock: false,
-        minRetryIntervalInMs: 60_000,
         unlock: async (duration, token) => {
           set({ isUnlocking: true });
           try {
@@ -84,8 +80,6 @@ const useUnlockGateStore = create<UnlockGateState>()(
             lastAttemptAt: null,
             isUnlocking: false,
             lockedAt: null,
-            shouldUnlock: false,
-            minRetryIntervalInMs: 60_000,
           });
         },
       }),
@@ -95,8 +89,6 @@ const useUnlockGateStore = create<UnlockGateState>()(
         partialize: (state) => ({
           beaconRegion: state.beaconRegion,
           lastAttemptAt: state.lastAttemptAt,
-          shouldUnlock: state.shouldUnlock,
-          minRetryIntervalInMs: state.minRetryIntervalInMs,
         }),
         onRehydrateStorage: (_state) => {
           unlockGateLogger.info('Hydrating unlock-gate storage');

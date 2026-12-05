@@ -244,6 +244,10 @@
       "onUnlocked": {
         "description": "pendant {{duration}}",
         "title": "Portail déverrouillé"
+      },
+      "onScanning": {
+        "description": "Recherche du beacon du portail",
+        "title": "Déverrouillage automatique activé"
       }
     },
     "label": {

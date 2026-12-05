@@ -1,6 +1,7 @@
 import * as Device from 'expo-device';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
+import { PermissionsAndroid, Platform } from 'react-native';
 import {
   type BeaconFailureEvent,
   type BeaconRegion,
@@ -38,14 +39,18 @@ const scheduleNotification = async (title: string, body: string): Promise<void> 
   }
 };
 
+// Debounces region re-entries (signal flapping at the edge of range).
+const MIN_RETRY_INTERVAL_IN_MS = 60_000;
+
 // Except by bike, the region fires too far away, so we range until close enough.
 const ON_FOOT_UNLOCK_DISTANCE_IN_M = 5;
 // iOS grants ~10s of background execution after a region wake: unlock anyway before it ends.
 const ON_FOOT_RANGING_TIMEOUT_MS = 8_000;
 
 // Resolves with the distance that got under the threshold, or null on timeout/failure.
-const waitUntilCloseEnough = async (region: BeaconRegion): Promise<number | null> => {
+const waitUntilCloseEnough = async (monitoredRegion: BeaconRegion): Promise<number | null> => {
   const { default: Beacon } = await import('react-native-beacon-kit');
+  const region = { ...monitoredRegion, identifier: `${monitoredRegion.identifier}-ranging` };
 
   return new Promise((resolve) => {
     let settled = false;
@@ -131,7 +136,7 @@ const handleRegionStateChanged = async ({
 }: RegionStateChangedEvent): Promise<void> => {
   const eventReceivedAt = Date.now();
   const sinceModuleLoadMs = eventReceivedAt - moduleLoadedAt;
-  beaconLogger.debug(
+  beaconLogger.info(
     `Region ${region.identifier} -> ${state} (+${sinceModuleLoadMs}ms since module load)`,
   );
 
@@ -163,12 +168,11 @@ const handleRegionStateChanged = async ({
   }
 
   const lastAttemptAt = useUnlockGateStore.getState().lastAttemptAt;
-  const minRetryIntervalInMs = useUnlockGateStore.getState().minRetryIntervalInMs;
-  if (lastAttemptAt && eventReceivedAt - lastAttemptAt < minRetryIntervalInMs) {
+  if (lastAttemptAt && eventReceivedAt - lastAttemptAt < MIN_RETRY_INTERVAL_IN_MS) {
     beaconLogger.debug(
       `Region ${region.identifier} -> inside ignored: last attempt was ${
         eventReceivedAt - lastAttemptAt
-      }ms ago (< ${minRetryIntervalInMs}ms cooldown)`,
+      }ms ago (< ${MIN_RETRY_INTERVAL_IN_MS}ms cooldown)`,
     );
     return;
   }
@@ -199,14 +203,7 @@ const handleRegionStateChanged = async ({
     const tokenObtainedAt = Date.now();
 
     const duration = useSettingsStore.getState().unlockGateDurationInMs;
-    if (useUnlockGateStore.getState().shouldUnlock) {
-      await useUnlockGateStore.getState().unlock(duration, token);
-    } else {
-      // Dry-run: animates UnlockGateCard without opening the real gate.
-      useUnlockGateStore.setState({
-        lockedAt: new Date(Date.now() + duration).toISOString(),
-      });
-    }
+    await useUnlockGateStore.getState().unlock(duration, token);
 
     const respondedAt = Date.now();
 
@@ -270,9 +267,11 @@ const applyMonitoringState = (Beacon: BeaconModule, enabled: boolean): void => {
     if (lastAppliedRegion && lastAppliedRegion.identifier !== targetRegion.identifier) {
       void Beacon.stopMonitoring(lastAppliedRegion).catch(() => {});
     }
-    void Beacon.startMonitoring(targetRegion).catch((error) => {
-      beaconLogger.error('Beacon.startMonitoring failed', error);
-    });
+    void Beacon.startMonitoring(targetRegion)
+      .then(() => beaconLogger.info(`Monitoring started: ${JSON.stringify(targetRegion)}`))
+      .catch((error) => {
+        beaconLogger.error('Beacon.startMonitoring failed', error);
+      });
     lastAppliedRegion = targetRegion;
   } else {
     const regionToStop = lastAppliedRegion ?? targetRegion;
@@ -312,6 +311,17 @@ const ensureBeaconInitialized = async (): Promise<BeaconModule> => {
 const applySetting = async (enabled: boolean): Promise<void> => {
   try {
     const Beacon = await ensureBeaconInitialized();
+    beaconLogger.info(`Environment: ${JSON.stringify(await Beacon.getEnvironmentState())}`);
+    if (enabled && Platform.OS === 'android' && (await Beacon.checkPermissions())) {
+      Beacon.configure({
+        foregroundService: true,
+        betweenScanPeriod: 0,
+        foregroundServiceNotification: {
+          title: i18n.t('home.unlockGate.handsfree.onScanning.title'),
+          text: i18n.t('home.unlockGate.handsfree.onScanning.description'),
+        },
+      });
+    }
     applyMonitoringState(Beacon, enabled);
   } catch (error) {
     // Can run before Sentry/error boundaries exist — log and swallow instead of crashing.
@@ -355,6 +365,17 @@ export const requestBeaconLocationPermission = async (): Promise<boolean> => {
   beaconLogger.info(`Foreground location permission: ${foreground.status}`);
   if (foreground.status !== 'granted') {
     return false;
+  }
+
+  if (Platform.OS === 'android' && Number(Platform.Version) >= 31) {
+    const bluetooth = await PermissionsAndroid.requestMultiple([
+      PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+      PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
+    ]);
+    beaconLogger.info(`Bluetooth permissions: ${JSON.stringify(bluetooth)}`);
+    if (Object.values(bluetooth).some((status) => status !== PermissionsAndroid.RESULTS.GRANTED)) {
+      return false;
+    }
   }
 
   const background = await Location.requestBackgroundPermissionsAsync();
