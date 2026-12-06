@@ -1,4 +1,4 @@
-import { forwardRef, ForwardRefRenderFunction, Fragment } from 'react';
+import { forwardRef, ForwardRefRenderFunction } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import tw from 'twrnc';
 import CoffeeMachineAnimation from '@/components/Animations/CoffeeMachineAnimation';
@@ -8,7 +8,7 @@ import AppBottomSheet, {
 } from '@/components/AppBottomSheet';
 import AppText from '@/components/AppText';
 import AppTextLink from '@/components/AppTextLink';
-import { IS_DEV, WORDPRESS_BASE_URL } from '@/services/environment';
+import { WORDPRESS_BASE_URL } from '@/services/environment';
 
 const CoffeeMachineBottomSheet: ForwardRefRenderFunction<
   AppBottomSheetRef,
@@ -41,12 +41,7 @@ const CoffeeMachineBottomSheet: ForwardRefRenderFunction<
             style={tw`text-amber-500`}
             target="_blank"
           />,
-          // label printing is still in development
-          IS_DEV ? (
-            <AppText key="print-label-link" style={tw`text-amber-500`} onPress={onPrintLabel} />
-          ) : (
-            <Fragment key="print-label-link" />
-          ),
+          <AppText key="print-label-link" style={tw`text-amber-500`} onPress={onPrintLabel} />,
         ]}
         defaults={t('onPremise.coffeeMachine.description')}
         parent={AppText}
