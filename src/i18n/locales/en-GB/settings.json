@@ -26,7 +26,7 @@
           "description": "affects the detection range",
           "label": "Commuting mode"
         },
-        "description": "When enabled, the gate automatically unlocks without having to open the app.\n\nThe app then accesses your location, including in the background. This data stays on your phone only. Additional <0>permissions</0> are required, such as access to Bluetooth and location at all times.",
+        "description": "When enabled, the gate automatically unlocks without having to open the app.\n\nAdditional <0>permissions</0> are required, such as access to Bluetooth and <1>location at all times</1>.",
         "disclosure": {
           "accept": "Accept",
           "description": "To unlock the gate automatically when you arrive, the app accesses your location and Bluetooth, including in the background.\n\nThis data stays on your phone only: it is never collected, sent or shared.\n\nYou can revoke this choice at any time in the <0>privacy</0> settings.",

@@ -11,6 +11,7 @@ import React, {
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import ReadMore from 'react-native-read-more-text';
 import Animated, { FadeIn, FadeOut, type CSSAnimationProperties } from 'react-native-reanimated';
 import tw from 'twrnc';
 import GateApproachAnimation from '@/components/Animations/GateApproachAnimation';
@@ -36,7 +37,7 @@ import useAppState from '@/helpers/app-state';
 import { requestBluetoothPermission } from '@/helpers/label-printer';
 import { formatDuration } from '@/i18n';
 import { getUnlockSteelGateOptions } from '@/services/api/services';
-import { isBeaconMonitoringAvailable, requestBeaconLocationPermission } from '@/services/beacon';
+import { requestBeaconLocationPermission } from '@/services/beacon';
 import { onPremiseQueryKeys } from '@/services/query';
 import useSettingsStore from '@/stores/settings';
 import useUnlockGateStore from '@/stores/unlock-gate';
@@ -114,6 +115,14 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
     },
     [disclose],
   );
+
+  const onDisclosurePress = useCallback(() => {
+    disclose({ force: true }).then((accepted) => {
+      if (accepted && !useSettingsStore.getState().withGateUnlockOnApproach) {
+        void onToggleGateUnlockOnApproach(true);
+      }
+    });
+  }, [disclose, onToggleGateUnlockOnApproach]);
 
   useEffect(() => {
     Notifications.getPermissionsAsync()
@@ -220,29 +229,42 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
         style={tw`px-0`}>
         <AppSwitch value={withGateUnlockOnApproach} onValueChange={onToggleGateUnlockOnApproach} />
       </ServiceRow>
-      {!isBeaconMonitoringAvailable ? (
-        <AppAlert
-          description={t('settings.home.unlockGateOptions.beacon.unavailable')}
-          style={tw`mt-1 w-full`}
-          type="warning"
-        />
-      ) : (
-        <AppAlert style={tw`mt-1 w-full`} type="info">
-          <Trans
-            components={[
-              <AppTextLink
-                href={`/settings/privacy`}
-                key="privacy-link"
-                style={tw`text-amber-500`}
-                onPress={() => bottomSheetRef.current?.close()}
-              />,
-            ]}
-            defaults={t('settings.home.unlockGateOptions.beacon.description')}
-            parent={AppText}
-            style={tw`shrink grow basis-0 text-left text-base font-normal text-slate-500 dark:text-neutral-500`}
-          />
-        </AppAlert>
-      )}
+
+      <AppAlert style={tw`mt-1 w-full`} type="info">
+        <View style={tw`shrink grow basis-0`}>
+          <ReadMore
+            numberOfLines={3}
+            renderRevealedFooter={(handlePress) => (
+              <AppText
+                style={tw`text-left text-base font-normal text-amber-500`}
+                onPress={handlePress}>
+                {t('actions.hide')}
+              </AppText>
+            )}
+            renderTruncatedFooter={(handlePress) => (
+              <AppText
+                style={tw`text-left text-base font-normal text-amber-500`}
+                onPress={handlePress}>
+                {t('actions.readMore')}
+              </AppText>
+            )}>
+            <Trans
+              components={[
+                <AppTextLink
+                  href={`/settings/privacy`}
+                  key="privacy-link"
+                  style={tw`text-amber-500`}
+                  onPress={() => bottomSheetRef.current?.close()}
+                />,
+                <AppText key="disclosure" style={tw`text-amber-500`} onPress={onDisclosurePress} />,
+              ]}
+              defaults={t('settings.home.unlockGateOptions.beacon.description')}
+              parent={AppText}
+              style={tw`text-left text-base font-normal text-slate-500 dark:text-neutral-500`}
+            />
+          </ReadMore>
+        </View>
+      </AppAlert>
 
       <ServiceRow
         description={t('settings.home.unlockGateOptions.beacon.commute.description')}
