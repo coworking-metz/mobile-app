@@ -8,6 +8,12 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import tw from 'twrnc';
+import useAppScreen from '@/helpers/screen';
+
+// a bit more than WIDE_SCREEN_WIDTH: two columns need more room than settings
+const INTRODUCTION_WIDE_SCREEN_WIDTH = 688;
+
+export const useIsWideIntroduction = () => useAppScreen().width >= INTRODUCTION_WIDE_SCREEN_WIDTH;
 
 const Step = ({
   animationValue,
@@ -20,6 +26,7 @@ const Step = ({
   actionHeight?: number;
   contentContainerStyle?: StyleProp<ViewStyle>;
 }) => {
+  const isWide = useIsWideIntroduction();
   const [scrollContainerHeight, setScrollContainerHeight] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
 
@@ -63,6 +70,11 @@ const Step = ({
       <Animated.ScrollView
         contentContainerStyle={[
           tw`mx-auto w-full max-w-md pt-4`,
+          // animation left, text right
+          isWide && [
+            tw`max-w-4xl flex-row`,
+            { minHeight: scrollContainerHeight - (actionHeight ?? 0) },
+          ],
           contentContainerStyle,
           !isNil(paddingBottom) ? { paddingBottom } : tw`pb-4`,
         ]}

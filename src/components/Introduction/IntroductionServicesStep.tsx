@@ -10,6 +10,7 @@ import WalkingChickenAnimation from '@/components/Animations/WalkingChickenAnima
 import AppAlert from '@/components/AppAlert';
 import AppText from '@/components/AppText';
 import CommutingModeSegmentedControl from '@/components/CommutingModeSegmentedControl';
+import { useIsWideIntroduction } from '@/components/Introduction/Step';
 import { CommutingMode } from '@/helpers/commute';
 import useSettingsStore from '@/stores/settings';
 
@@ -20,6 +21,7 @@ const IntroductionServicesStep = ({
   containerHeight?: number;
 }) => {
   const { t } = useTranslation();
+  const isWide = useIsWideIntroduction();
   const reduceMotion = useReducedMotion();
 
   const settingsStore = useSettingsStore();
@@ -30,8 +32,9 @@ const IntroductionServicesStep = ({
         style={tw.style(
           `relative flex w-full flex-col items-center justify-end self-center overflow-visible`,
           !isNil(containerHeight) && {
-            height: containerHeight / 2,
+            height: isWide ? containerHeight : containerHeight / 2,
           },
+          isWide && `grow basis-0 justify-center`,
         )}>
         {settingsStore.commutingMode === CommutingMode.ON_FOOT ? (
           <Animated.View
@@ -74,7 +77,13 @@ const IntroductionServicesStep = ({
         ) : null}
       </View>
 
-      <View style={tw.style(`mt-4 flex flex-col justify-start self-stretch`)}>
+      <View
+        style={tw.style(
+          `mt-4 flex flex-col justify-start self-stretch`,
+          isWide && `mt-0 grow basis-0`,
+          // fixed offset so text starts at the same height on every step
+          isWide && !isNil(containerHeight) && { paddingTop: containerHeight / 4 },
+        )}>
         <AppText
           style={tw`mx-6 text-left text-4xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}>
           {t('introduction.services.title')}
