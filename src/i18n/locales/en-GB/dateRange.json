@@ -1,0 +1,14 @@
+{
+  "duration_one": "{{count}} day",
+  "duration_other": "{{count}} days",
+  "from": "Start",
+  "presets": {
+    "allTime": "All time",
+    "last3Months": "Last 3 months",
+    "last6Months": "Last 6 months",
+    "thisMonth": "This month",
+    "thisYear": "This year"
+  },
+  "title": "Custom period",
+  "to": "End"
+}

@@ -1,0 +1,75 @@
+{
+  "attendance": {
+    "byDay": "Présence par jour",
+    "byMonth": "Présence par mois",
+    "byMonthAverage": "Moyenne par mois",
+    "byWeek": "Présence par semaine",
+    "byWeekday": "Jours de la semaine",
+    "days": "Jours passés",
+    "empty": "Aucune présence sur cette période.",
+    "perWeek": "Par semaine",
+    "visits": "Venues",
+    "visitsCount_one": "{{count}} venue",
+    "visitsCount_other": "{{count}} venues",
+    "weekShort": "S{{week}}"
+  },
+  "chart": {
+    "attendance": "Présence",
+    "favoriteWeekday": "Jour favori",
+    "otherWeekdays": "Autres",
+    "presets": {
+      "1M": "1M",
+      "1Y": "1A",
+      "3M": "3M",
+      "6M": "6M"
+    },
+    "previousPeriod": "la période précédente",
+    "previously": "précédemment",
+    "subscriptions": "Abonnements",
+    "summary": "Résumé",
+    "tickets": "Tickets",
+    "title": "Présence",
+    "units": {
+      "days_one": "journée",
+      "days_other": "journées"
+    },
+    "values": {
+      "days_one": "<0>{{value}}</0> journée",
+      "days_other": "<0>{{value}}</0> journées",
+      "ordered_one": "{{count}} commandé",
+      "ordered_other": "{{count}} commandés",
+      "visits_one": "{{count}} venue",
+      "visits_other": "{{count}} venues",
+      "visits_zero": "Aucune"
+    },
+    "weeklyAverage": "Moyenne par semaine"
+  },
+  "delta": {
+    "comparedTo": "vs {{period}}",
+    "previousWeek": "la semaine précédente",
+    "same": "Comme en {{period}}"
+  },
+  "description": "Votre présence et votre contribution",
+  "home": {
+    "title": "6 derniers mois"
+  },
+  "onFetch": {
+    "fail": "Impossible de récupérer vos statistiques"
+  },
+  "title": "Statistiques",
+  "usage": {
+    "averagePerDay": "{{amount}} par jour de présence",
+    "savings": {
+      "saved": "Économisé",
+      "ticketValue": "Équivalent tickets"
+    },
+    "split": "Tickets et abonnements",
+    "subscriptionDays_one": "{{count}} jour",
+    "subscriptionDays_other": "{{count}} jours",
+    "subscriptions": "Abonnements",
+    "tickets": "Tickets",
+    "ticketsCount_one": "{{count}} ticket",
+    "ticketsCount_other": "{{count}} tickets",
+    "title": "Contribution"
+  }
+}

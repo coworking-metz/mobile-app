@@ -177,6 +177,13 @@ const RootLayout = () => {
                                                   />
 
                                                   <Stack.Screen
+                                                    name="(public)/analytics"
+                                                    options={{
+                                                      headerShown: false,
+                                                    }}
+                                                  />
+
+                                                  <Stack.Screen
                                                     name="(public)/events"
                                                     options={{
                                                       headerShown: false,

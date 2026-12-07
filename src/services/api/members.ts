@@ -266,3 +266,75 @@ export const restoreMemberMessage = async (
     ({ data }) => data,
   );
 };
+
+export interface ApiAnalyticsPeriod {
+  from: string;
+  to: string;
+}
+
+type ApiAttendanceCount = {
+  days: number;
+  visits: number;
+};
+
+type ApiOrdersCount = {
+  amount: number;
+  count: number;
+  quantity: number;
+};
+
+type ApiOrdersBucket = ApiOrdersCount & {
+  tickets: ApiOrdersCount;
+  subscriptions: ApiOrdersCount;
+};
+
+type ApiContributionBucket = {
+  amount: number;
+  tickets: { count: number; amount: number };
+  subscriptions: { days: number; amount: number; attended: number };
+};
+
+export interface ApiMemberAttendanceAnalytics extends ApiAnalyticsPeriod, ApiAttendanceCount {
+  byWeek: (ApiAttendanceCount & { week: string })[];
+  byMonth: (ApiAttendanceCount & { month: string })[];
+  byYear: (ApiAttendanceCount & { year: string })[];
+  byWeekday: (ApiAttendanceCount & { weekday: number })[];
+}
+
+export interface ApiMemberUsageAnalytics extends ApiAnalyticsPeriod {
+  orders: ApiOrdersBucket & {
+    byWeek: (ApiOrdersBucket & { week: string })[];
+    byMonth: (ApiOrdersBucket & { month: string })[];
+    byYear: (ApiOrdersBucket & { year: string })[];
+  };
+  contribution: ApiContributionBucket & {
+    byWeek: (ApiContributionBucket & { week: string })[];
+    byMonth: (ApiContributionBucket & { month: string })[];
+    byYear: (ApiContributionBucket & { year: string })[];
+  };
+  days: number;
+  averageContributionPerDay: number | null;
+  receivedValue: number;
+  comparison: {
+    allTickets: { amount: number; tickets: number };
+    allSubscriptions: { amount: number; subscriptions: number };
+  };
+}
+
+export const getMemberAttendanceAnalytics = async (
+  memberId: string,
+  period: ApiAnalyticsPeriod,
+): Promise<ApiMemberAttendanceAnalytics> => {
+  return HTTP.get(`/api/members/${memberId}/analytics/attendance`, { params: period }).then(
+    ({ data }) => data,
+  );
+};
+
+export const getMemberUsageAnalytics = async (
+  memberId: string,
+  period: ApiAnalyticsPeriod,
+): Promise<ApiMemberUsageAnalytics> => {
+  return HTTP.get(`/api/members/${memberId}/analytics/usage`, { params: period }).then(
+    ({ data }) => data,
+  );
+};

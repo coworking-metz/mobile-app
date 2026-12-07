@@ -205,6 +205,20 @@ const MemberBottomSheet: ForwardRefRenderFunction<
             )}
           </ServiceRow>
 
+          {member?._id && includes(authStore.user?.roles, 'admin') && (
+            <Link
+              asChild
+              href={{ pathname: '/analytics/[memberId]/chart', params: { memberId: member._id } }}>
+              <ServiceRow
+                withBottomDivider
+                label={t('analytics.title')}
+                prefixIcon="chart-bar"
+                style={tw`mx-3 px-3`}
+                suffixIcon="chevron-right"
+              />
+            </Link>
+          )}
+
           {!member?._id && (
             <View style={tw`mx-6 my-3 flex flex-row items-start gap-3`}>
               <AppIcon

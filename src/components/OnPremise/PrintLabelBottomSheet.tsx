@@ -141,7 +141,7 @@ const PrintLabelBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBott
         onClose?.();
       }}>
       <AppText
-        style={tw`mt-4 text-center text-xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}>
+        style={tw`mt-2 text-center text-xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}>
         {t('labelPrinter.title')}
       </AppText>
 

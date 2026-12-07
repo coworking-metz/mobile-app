@@ -40,6 +40,10 @@ import OnPremiseCard from '@/components/Home/OnPremiseCard';
 import OnboardingCard from '@/components/Home/OnboardingCard';
 import OpenParkingCard from '@/components/Home/OpenParkingCard';
 import ProfilePicture from '@/components/Home/ProfilePicture';
+import RecentAttendanceCard, {
+  getRecentWindow,
+  RECENT_PRESET,
+} from '@/components/Home/RecentAttendanceCard';
 import StaleDataText, { STALE_PERIOD_IN_SECONDS } from '@/components/Home/StaleDataText';
 import SubscriptionBottomSheet from '@/components/Home/SubscriptionBottomSheet';
 import SubscriptionCard from '@/components/Home/SubscriptionCard';
@@ -484,6 +488,25 @@ export default function HomeScreen() {
               valid={profile?.membershipOk}
             />
           </AppPressable>
+          {authStore.user?.id && (
+            <Link
+              asChild
+              href={{
+                pathname: '/analytics/[memberId]/chart',
+                params: {
+                  memberId: authStore.user.id,
+                  ...getRecentWindow(),
+                  preset: RECENT_PRESET,
+                },
+              }}>
+              <AppPressable style={tw`flex flex-row items-stretch`}>
+                <RecentAttendanceCard
+                  memberId={authStore.user.id as string}
+                  style={tw`min-h-[9.5rem]`}
+                />
+              </AppPressable>
+            </Link>
+          )}
         </ScrollView>
       </Animated.View>
 

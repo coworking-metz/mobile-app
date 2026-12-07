@@ -1,0 +1,75 @@
+{
+  "attendance": {
+    "byDay": "Attendance per day",
+    "byMonth": "Attendance per month",
+    "byMonthAverage": "Average per month",
+    "byWeek": "Attendance per week",
+    "byWeekday": "Days of the week",
+    "days": "Days spent",
+    "empty": "No attendance over this period.",
+    "perWeek": "Per week",
+    "visits": "Visits",
+    "visitsCount_one": "{{count}} visit",
+    "visitsCount_other": "{{count}} visits",
+    "weekShort": "W{{week}}"
+  },
+  "chart": {
+    "attendance": "Attendance",
+    "favoriteWeekday": "Favourite day",
+    "otherWeekdays": "Others",
+    "presets": {
+      "1M": "1M",
+      "1Y": "1Y",
+      "3M": "3M",
+      "6M": "6M"
+    },
+    "previousPeriod": "previous period",
+    "previously": "previously",
+    "subscriptions": "Subscriptions",
+    "summary": "Summary",
+    "tickets": "Tickets",
+    "title": "Attendance",
+    "units": {
+      "days_one": "day",
+      "days_other": "days"
+    },
+    "values": {
+      "days_one": "<0>{{value}}</0> day",
+      "days_other": "<0>{{value}}</0> days",
+      "ordered_one": "{{count}} ordered",
+      "ordered_other": "{{count}} ordered",
+      "visits_one": "{{count}} visit",
+      "visits_other": "{{count}} visits",
+      "visits_zero": "None"
+    },
+    "weeklyAverage": "Weekly average"
+  },
+  "delta": {
+    "comparedTo": "vs {{period}}",
+    "previousWeek": "previous week",
+    "same": "Same as {{period}}"
+  },
+  "description": "Your attendance and contribution",
+  "home": {
+    "title": "Last 6 months"
+  },
+  "onFetch": {
+    "fail": "Unable to fetch your statistics"
+  },
+  "title": "Analytics",
+  "usage": {
+    "averagePerDay": "{{amount}} per day of attendance",
+    "savings": {
+      "saved": "Saved",
+      "ticketValue": "Tickets equivalent"
+    },
+    "split": "Tickets and subscriptions",
+    "subscriptionDays_one": "{{count}} day",
+    "subscriptionDays_other": "{{count}} days",
+    "subscriptions": "Subscriptions",
+    "tickets": "Tickets",
+    "ticketsCount_one": "{{count}} ticket",
+    "ticketsCount_other": "{{count}} tickets",
+    "title": "Contribution"
+  }
+}

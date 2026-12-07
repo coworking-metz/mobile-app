@@ -1,9 +1,9 @@
 import dayjs from 'dayjs';
 import { LinearGradient } from 'expo-linear-gradient';
 import { capitalize } from 'lodash';
-import React, { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { StyleProp, View, ViewStyle, useColorScheme } from 'react-native';
+import { ColorSchemeName, StyleProp, View, ViewStyle, useColorScheme } from 'react-native';
 import { ContributionGraph } from 'react-native-chart-kit';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import tw from 'twrnc';
@@ -13,10 +13,34 @@ import AppText from '@/components/AppText';
 import { theme } from '@/helpers/colors';
 import { type ApiMemberActivity } from '@/services/api/members';
 
-const SQUARE_SIZE = 20;
-const SQUARE_GAP = 1;
+export const SQUARE_SIZE = 20;
+export const SQUARE_GAP = 1;
 const MINIMUM_SQUARES = 180;
+export const MEMBER_MINIMUM_SQUARES = 45;
 const HEIGHT_IN_PIXELS = 210;
+
+export const getActivityColor = ({
+  value,
+  type,
+  coverage,
+}: Pick<ApiMemberActivity, 'value' | 'type' | 'coverage'>) => {
+  if (coverage?.debt?.value) {
+    return coverage.debt.value > 0.5 ? `${tw.color('red-700')}` : `${tw.color('red-300')}`;
+  }
+  if (type === 'subscription') {
+    return value >= 1 ? theme.meatBrown : theme.peachYellow;
+  }
+  return value >= 1 ? theme.blueCrayola : theme.babyBlueEyes;
+};
+
+export const formatHeatmapMonth = (date: dayjs.ConfigType) => {
+  const month = dayjs(date);
+  if (month.month() !== 0) return capitalize(month.format('MMMM'));
+  return `${capitalize(month.format('MMM'))} ${month.year()}`;
+};
+
+export const getEmptyActivityColor = (colorScheme?: ColorSchemeName | null) =>
+  colorScheme === 'dark' ? `rgba(255, 255, 255, 0.1)` : `rgba(128, 128, 128, 0.1)`;
 
 const PresenceGraph = ({
   selectedDate,
@@ -39,7 +63,7 @@ const PresenceGraph = ({
   contentStyle?: StyleProp<ViewStyle>;
   onDateSelect?: (date: string) => void;
 }) => {
-  const { i18n, t } = useTranslation();
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const sixMonthsAgo = dayjs().subtract(6, 'months').startOf('day');
   const [areAllDatesVisible, setAllDatesVisible] = useState(false);
@@ -97,39 +121,13 @@ const PresenceGraph = ({
     (opacity: number, item?: (typeof values)[number]) => {
       // non-empty values are at least 0.15
       if (opacity > 0.15 && item) {
-        const { count, coverage, date, type } = item;
-        if (date === selectedDate) {
+        if (item.date === selectedDate) {
           return `${tw.color('amber-800')}`;
         }
-
-        if (coverage?.debt?.value) {
-          if (coverage.debt.value > 0.5) {
-            return `${tw.color('red-700')}`;
-          } else {
-            return `${tw.color('red-300')}`;
-          }
-        }
-
-        if (type === 'subscription') {
-          if (count >= 1) {
-            return theme.meatBrown;
-          }
-
-          return theme.peachYellow;
-        }
-
-        if (count >= 1) {
-          return theme.blueCrayola;
-        }
-
-        return theme.babyBlueEyes;
+        return getActivityColor({ value: item.count, type: item.type, coverage: item.coverage });
       }
 
-      // for empty values
-      if (colorScheme === 'dark') {
-        return `rgba(255, 255, 255, 0.1)`;
-      }
-      return `rgba(128, 128, 128, 0.1)`;
+      return getEmptyActivityColor(colorScheme);
     },
     [values, colorScheme, selectedDate],
   );
@@ -212,12 +210,7 @@ const PresenceGraph = ({
             strokeWidth: 2, // optional, default 3,
           }}
           endDate={new Date()}
-          getMonthLabel={(month) =>
-            new Intl.DateTimeFormat(i18n.language, {
-              month: 'long',
-              timeZone: 'UTC',
-            }).format(new Date(`2023-${month < 9 ? `0${month + 1}` : month + 1}-01`))
-          }
+          getMonthLabel={(_, date) => formatHeatmapMonth(date)}
           height={HEIGHT_IN_PIXELS}
           numDays={squaresCount}
           tooltipDataAttrs={(_element) => ({})}

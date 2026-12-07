@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+### Added
+
+- Analytics.
+
 ## [2026.12.4] - 2026-12-09
 
 ### Changed

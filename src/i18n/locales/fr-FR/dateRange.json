@@ -1,0 +1,14 @@
+{
+  "duration_one": "{{count}} jour",
+  "duration_other": "{{count}} jours",
+  "from": "Début",
+  "presets": {
+    "allTime": "Depuis toujours",
+    "last3Months": "Les 3 derniers mois",
+    "last6Months": "Les 6 derniers mois",
+    "thisMonth": "Ce mois-ci",
+    "thisYear": "Cette année"
+  },
+  "title": "Période personnalisée",
+  "to": "Fin"
+}
