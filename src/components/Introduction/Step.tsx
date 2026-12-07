@@ -70,13 +70,12 @@ const Step = ({
       <Animated.ScrollView
         contentContainerStyle={[
           tw`mx-auto w-full max-w-md pt-4`,
-          // animation left, text right
           isWide && [
-            tw`max-w-4xl flex-row`,
+            tw`max-w-4xl flex-row pt-0`,
             { minHeight: scrollContainerHeight - (actionHeight ?? 0) },
           ],
           contentContainerStyle,
-          !isNil(paddingBottom) ? { paddingBottom } : tw`pb-4`,
+          !isNil(paddingBottom) ? { paddingBottom } : !isWide && tw`pb-4`,
         ]}
         horizontal={false}
         scrollEventThrottle={16}
