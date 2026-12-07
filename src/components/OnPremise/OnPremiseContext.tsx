@@ -250,8 +250,14 @@ export const OnPremiseProvider = ({ children }: { children: React.ReactNode }) =
       />
 
       <TelevisionBottomSheet ref={televisionBottomSheetRef} />
-      <CoffeeMachineBottomSheet ref={coffeeMachineBottomSheetRef} />
-      <PrinterBottomSheet ref={printerBottomSheetRef} />
+      <CoffeeMachineBottomSheet
+        ref={coffeeMachineBottomSheetRef}
+        onPrintLabel={() => printLabelBottomSheetRef.current?.open()}
+      />
+      <PrinterBottomSheet
+        ref={printerBottomSheetRef}
+        onPrintLabel={() => printLabelBottomSheetRef.current?.open()}
+      />
       <PrintLabelBottomSheet ref={printLabelBottomSheetRef} />
       <FridgeBottomSheet ref={fridgeBottomSheetRef} />
 

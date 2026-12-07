@@ -268,7 +268,11 @@ export const PushNotificationsProvider = ({ children }: { children: React.ReactN
       }}>
       {children}
 
-      <PushNotificationsBottomSheet ref={bottomSheetRef} />
+      <PushNotificationsBottomSheet
+        ref={bottomSheetRef}
+        arePushNotificationsEnabled={arePushNotificationsEnabled}
+        togglePushNotifications={togglePushNotifications}
+      />
     </PushNotificationsContext.Provider>
   );
 };

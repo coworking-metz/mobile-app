@@ -11,15 +11,13 @@ import AppFader, { FaderPosition } from '@/components/AppFader';
 import AppRoundedButton from '@/components/AppRoundedButton';
 import AppText from '@/components/AppText';
 import AppTextLink from '@/components/AppTextLink';
-import { useOnPremise } from '@/components/OnPremise/OnPremiseContext';
 import { WORDPRESS_BASE_URL } from '@/services/environment';
 
-const PrinterBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBottomSheetProps> = (
-  { style, onClose },
-  forwardedRef,
-) => {
+const PrinterBottomSheet: ForwardRefRenderFunction<
+  AppBottomSheetRef,
+  AppBottomSheetProps & { onPrintLabel?: () => void }
+> = ({ style, onClose, onPrintLabel }, forwardedRef) => {
   const { t } = useTranslation();
-  const { selectPrintLabel } = useOnPremise();
 
   return (
     <AppBottomSheet
@@ -65,7 +63,7 @@ const PrinterBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBottomS
         label={t('onPremise.printer.printLabel')}
         prefixIcon="label"
         style={tw`mt-3`}
-        onPress={selectPrintLabel}
+        onPress={onPrintLabel}
       />
     </AppBottomSheet>
   );

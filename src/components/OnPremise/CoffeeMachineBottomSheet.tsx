@@ -8,15 +8,13 @@ import AppBottomSheet, {
 } from '@/components/AppBottomSheet';
 import AppText from '@/components/AppText';
 import AppTextLink from '@/components/AppTextLink';
-import { useOnPremise } from '@/components/OnPremise/OnPremiseContext';
 import { IS_DEV, WORDPRESS_BASE_URL } from '@/services/environment';
 
-const CoffeeMachineBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBottomSheetProps> = (
-  { style, onClose },
-  forwardedRef,
-) => {
+const CoffeeMachineBottomSheet: ForwardRefRenderFunction<
+  AppBottomSheetRef,
+  AppBottomSheetProps & { onPrintLabel?: () => void }
+> = ({ style, onClose, onPrintLabel }, forwardedRef) => {
   const { t } = useTranslation();
-  const { selectPrintLabel } = useOnPremise();
 
   return (
     <AppBottomSheet
@@ -45,7 +43,7 @@ const CoffeeMachineBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppB
           />,
           // label printing is still in development
           IS_DEV ? (
-            <AppText key="print-label-link" style={tw`text-amber-500`} onPress={selectPrintLabel} />
+            <AppText key="print-label-link" style={tw`text-amber-500`} onPress={onPrintLabel} />
           ) : (
             <Fragment key="print-label-link" />
           ),
