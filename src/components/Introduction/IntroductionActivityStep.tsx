@@ -6,6 +6,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import tw from 'twrnc';
 import WorkingGirlOnComputerAnimation from '@/components/Animations/WorkingGirlOnComputerAnimation';
 import AppText from '@/components/AppText';
+import { useIsWideIntroduction } from '@/components/Introduction/Step';
 import ThemePicker from '@/components/Settings/ThemePicker';
 import { useAppTheme } from '@/context/theme';
 
@@ -16,6 +17,7 @@ const IntroductionActivityStep = ({
   containerHeight?: number;
 }) => {
   const { t } = useTranslation();
+  const isWide = useIsWideIntroduction();
   const { selectTheme } = useAppTheme();
   const reduceMotion = useReducedMotion();
 
@@ -25,8 +27,9 @@ const IntroductionActivityStep = ({
         style={tw.style(
           `relative flex w-[375px] flex-col items-center justify-end self-center overflow-visible`,
           !isNil(containerHeight) && {
-            height: containerHeight / 2,
+            height: isWide ? containerHeight : containerHeight / 2,
           },
+          isWide && `grow basis-0 justify-center`,
         )}>
         <WorkingGirlOnComputerAnimation
           loop
@@ -36,7 +39,13 @@ const IntroductionActivityStep = ({
         />
       </View>
 
-      <View style={tw.style(`mt-4 flex flex-col justify-start self-stretch`)}>
+      <View
+        style={tw.style(
+          `mt-4 flex flex-col justify-start self-stretch`,
+          isWide && `mt-0 grow basis-0`,
+          // fixed offset so text starts at the same height on every step
+          isWide && !isNil(containerHeight) && { paddingTop: containerHeight / 4 },
+        )}>
         <AppText
           style={tw`mx-6 text-4xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}>
           {t('introduction.activity.title')}

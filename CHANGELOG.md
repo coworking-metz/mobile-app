@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Location permissions disclosure.
 - Copy WiFi credentials in the clipboard.
 
+### Changed
+
+- Horizontal layout in introduction on wider screens.
+
 ## [2026.12.2] - 2026-12-05
 
 ### Added

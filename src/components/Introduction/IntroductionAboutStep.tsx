@@ -7,6 +7,7 @@ import tw from 'twrnc';
 import type LottieView from 'lottie-react-native';
 import MobileAppAnimation from '@/components/Animations/MobileAppAnimation';
 import AppText from '@/components/AppText';
+import { useIsWideIntroduction } from '@/components/Introduction/Step';
 import ServiceRow from '@/components/Layout/ServiceRow';
 import { useAppI18n } from '@/context/i18n';
 import { getLanguageLabel, SYSTEM_LANGUAGE } from '@/i18n';
@@ -20,6 +21,7 @@ const IntroductionAboutStep = ({
   containerHeight?: number;
 }) => {
   const { t } = useTranslation();
+  const isWide = useIsWideIntroduction();
   const { selectLanguage } = useAppI18n();
   const settingsStore = useSettingsStore();
   const colorScheme = useColorScheme();
@@ -42,8 +44,9 @@ const IntroductionAboutStep = ({
         style={tw.style(
           `flex w-full flex-col items-center justify-end overflow-visible`,
           !isNil(containerHeight) && {
-            height: containerHeight / 2,
+            height: isWide ? containerHeight : containerHeight / 2,
           },
+          isWide && `grow basis-0 justify-center`,
         )}>
         <MobileAppAnimation
           ref={animation}
@@ -53,7 +56,13 @@ const IntroductionAboutStep = ({
         />
       </View>
 
-      <View style={tw.style(`mt-4 flex flex-col justify-start self-stretch`)}>
+      <View
+        style={tw.style(
+          `mt-4 flex flex-col justify-start self-stretch`,
+          isWide && `mt-0 grow basis-0`,
+          // fixed offset so text starts at the same height on every step
+          isWide && !isNil(containerHeight) && { paddingTop: containerHeight / 4 },
+        )}>
         <AppText
           entering={FadeInLeft.duration(750).delay(150)}
           style={tw`mx-6 text-4xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}>

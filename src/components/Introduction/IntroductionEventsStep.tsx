@@ -9,6 +9,7 @@ import PeopleGatheringAnimation from '@/components/Animations/PeopleGatheringAni
 import AppFader, { FaderPosition } from '@/components/AppFader';
 import AppSwitch from '@/components/AppSwitch';
 import AppText from '@/components/AppText';
+import { useIsWideIntroduction } from '@/components/Introduction/Step';
 import ServiceRow from '@/components/Layout/ServiceRow';
 import { useAppPushNotifications } from '@/context/push-notifications';
 
@@ -20,6 +21,7 @@ const IntroductionEventsStep = ({
   containerHeight?: number;
 }) => {
   const { t } = useTranslation();
+  const isWide = useIsWideIntroduction();
   const { arePushNotificationsEnabled, togglePushNotifications } = useAppPushNotifications();
   const [pushNotificationsEnabled, setPushNotificationsEnabled] = useState(
     arePushNotificationsEnabled,
@@ -66,8 +68,9 @@ const IntroductionEventsStep = ({
         style={tw.style(
           `relative flex w-[640px] flex-col items-center justify-end self-center overflow-visible `,
           !isNil(containerHeight) && {
-            height: containerHeight / 2,
+            height: isWide ? containerHeight : containerHeight / 2,
           },
+          isWide && `grow basis-0 justify-center`,
         )}>
         <AppFader
           position={FaderPosition.START}
@@ -92,7 +95,13 @@ const IntroductionEventsStep = ({
         />
       </View>
 
-      <View style={tw.style(`mt-4 flex flex-col justify-start self-stretch`)}>
+      <View
+        style={tw.style(
+          `mt-4 flex flex-col justify-start self-stretch`,
+          isWide && `mt-0 grow basis-0`,
+          // fixed offset so text starts at the same height on every step
+          isWide && !isNil(containerHeight) && { paddingTop: containerHeight / 4 },
+        )}>
         <AppText
           style={tw`mx-6 text-4xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}>
           {t('introduction.events.title')}
@@ -105,20 +114,20 @@ const IntroductionEventsStep = ({
           parent={AppText}
           style={tw`mx-6 mt-4 text-left text-base font-normal text-slate-500 dark:text-neutral-500`}
         />
-      </View>
 
-      <ServiceRow
-        label={t('introduction.events.enableNotifications')}
-        prefixIcon="bell-outline"
-        style={tw`mx-3 px-3`}>
-        <AppSwitch
-          value={pushNotificationsEnabled}
-          onValueChange={(willEnablePushNotifications) => {
-            setPushNotificationsEnabled(willEnablePushNotifications);
-            togglePushNotifications(willEnablePushNotifications);
-          }}
-        />
-      </ServiceRow>
+        <ServiceRow
+          label={t('introduction.events.enableNotifications')}
+          prefixIcon="bell-outline"
+          style={tw`mx-3 px-3`}>
+          <AppSwitch
+            value={pushNotificationsEnabled}
+            onValueChange={(willEnablePushNotifications) => {
+              setPushNotificationsEnabled(willEnablePushNotifications);
+              togglePushNotifications(willEnablePushNotifications);
+            }}
+          />
+        </ServiceRow>
+      </View>
     </>
   );
 };
