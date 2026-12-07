@@ -214,6 +214,10 @@
     "credentials": {
       "fetch": "Get credentials",
       "missingCapability": "Wi-Fi credentials are only available to members and visitors.",
+      "onCopy": {
+        "fail": "Unable to copy to clipboard",
+        "success": "Copied"
+      },
       "onFetch": {
         "fail": "Unable to retrieve Wi-Fi\u00A0credentials"
       },
