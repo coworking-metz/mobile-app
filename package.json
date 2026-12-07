@@ -155,6 +155,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-tailwindcss": "^3.18.3",
+    "expo-mcp": "~0.2.1",
     "npm-check-updates": "^23.1.1",
     "prettier": "^3.10.1",
     "sort-package-json": "^4.1.0",

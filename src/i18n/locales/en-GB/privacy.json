@@ -23,7 +23,7 @@
       }
     },
     "location": {
-      "description": "To be located on-premise.\nUsed for <0>hands-free\u00A0gate unlocking</0>.",
+      "description": "To be <1>located on-premise</1>.\nUsed for <0>hands-free\u00A0gate unlocking</0>.",
       "label": "Location"
     },
     "notifications": {

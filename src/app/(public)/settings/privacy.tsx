@@ -11,6 +11,7 @@ import SectionTitle from '@/components/Layout/SectionTitle';
 import ServiceLayout, { useContentInsets } from '@/components/Layout/ServiceLayout';
 import ServiceRow from '@/components/Layout/ServiceRow';
 import { useOnPremise } from '@/components/OnPremise/OnPremiseContext';
+import { useBeaconDisclosure } from '@/context/beacon-disclosure';
 import { useAppPermissions } from '@/context/permissions';
 import { useAppPushNotifications } from '@/context/push-notifications';
 import { useAppUnlockGateOptions } from '@/context/unlock-gate-duration';
@@ -30,6 +31,7 @@ const Privacy = () => {
   const [locationState, , getLocationPermission] = Location.useBackgroundPermissions();
   const { state: beaconEnvironment, refresh: refreshBeaconEnvironment } = useBeaconEnvironment();
   const renderPermissionsBottomSheet = useAppPermissions();
+  const disclose = useBeaconDisclosure();
   const { arePushNotificationsEnabled, isChangingStatus, togglePushNotifications } =
     useAppPushNotifications();
   const [pushNotificationsEnabled, setPushNotificationsEnabled] = useState(
@@ -54,8 +56,10 @@ const Privacy = () => {
 
   const onLocationPermissionsPress = useCallback(() => {
     if (!locationState?.granted) {
-      requestBeaconLocationPermission()
-        .then(async (isAlwaysGranted) => {
+      disclose()
+        .then(async (accepted) => {
+          if (!accepted) return;
+          const isAlwaysGranted = await requestBeaconLocationPermission();
           await getLocationPermission();
           if (!isAlwaysGranted) {
             renderPermissionsBottomSheet();
@@ -65,7 +69,15 @@ const Privacy = () => {
     } else {
       renderPermissionsBottomSheet();
     }
-  }, [locationState, getLocationPermission, renderPermissionsBottomSheet]);
+  }, [locationState, disclose, getLocationPermission, renderPermissionsBottomSheet]);
+
+  const onDisclosurePress = useCallback(() => {
+    disclose({ force: true }).then((accepted) => {
+      if (accepted && !locationState?.granted) {
+        onLocationPermissionsPress();
+      }
+    });
+  }, [disclose, locationState, onLocationPermissionsPress]);
 
   const onBluetoothPermissionsPress = useCallback(() => {
     if (!beaconEnvironment?.bluetoothPermissionGranted) {
@@ -129,6 +141,7 @@ const Privacy = () => {
                   style={tw`text-amber-500`}
                   onPress={selectUnlockGateOptions}
                 />,
+                <AppText key="disclosure" style={tw`text-amber-500`} onPress={onDisclosurePress} />,
               ]}
               defaults={descriptionText}
               parent={AppText}

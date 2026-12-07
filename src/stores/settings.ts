@@ -73,6 +73,7 @@ interface SettingsState {
    */
   withGateUnlockOnApproach: boolean;
   withGateUnlockOnApproachNotification: boolean;
+  hasAcceptedBeaconDisclosure: boolean;
   apiBaseUrl: string | null;
   areTokensInAsyncStorage: boolean;
   clear: () => Promise<void>;
@@ -100,6 +101,7 @@ const defaultSettingsState: Omit<SettingsState, 'hydrated' | 'clear'> = {
   unlockGateDurationInMs: 3_000,
   withGateUnlockOnApproach: false,
   withGateUnlockOnApproachNotification: true,
+  hasAcceptedBeaconDisclosure: false,
   apiBaseUrl: null,
   areTokensInAsyncStorage: false,
 };

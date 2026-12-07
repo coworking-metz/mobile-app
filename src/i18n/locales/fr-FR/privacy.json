@@ -23,7 +23,7 @@
       }
     },
     "location": {
-      "description": "Pour être localisé sur site.\nUtilisée pour le <0>déverrouillage\u00A0automatique</0> du portail d'entrée.",
+      "description": "Pour être <1>localisé sur\u00A0site</1>.\nUtilisée pour le <0>déverrouillage\u00A0automatique</0> du portail d'entrée.",
       "label": "Localisation"
     },
     "notifications": {

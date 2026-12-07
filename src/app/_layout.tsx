@@ -19,6 +19,7 @@ import tw, { useDeviceContext } from 'twrnc';
 import { OnPremiseProvider } from '@/components/OnPremise/OnPremiseContext';
 import ToastMessages from '@/components/ToastMessages';
 import { AuthProvider } from '@/context/auth';
+import { BeaconDisclosureProvider } from '@/context/beacon-disclosure';
 import { ContactProvider } from '@/context/contact';
 import { I18nProvider } from '@/context/i18n';
 import { NewDeviceProvider } from '@/context/new-device';
@@ -109,98 +110,100 @@ const RootLayout = () => {
                                   <NewDeviceProvider>
                                     <PresenceProvider>
                                       <UpcomingEventsProvider>
-                                        <UnlockGateOptionsProvider>
-                                          <OnboardingProvider>
-                                            <NavigationThemeProvider
-                                              value={
-                                                colorScheme === 'dark' ? DarkTheme : DefaultTheme
-                                              }>
-                                              <Stack
-                                                screenOptions={{
-                                                  headerShown: false,
-                                                  contentStyle: {
-                                                    backgroundColor: 'transparent',
-                                                  },
-                                                  navigationBarTranslucent: true,
-                                                  ...(reduceMotion && {
-                                                    animation: 'fade',
-                                                  }),
-                                                }}>
-                                                <Stack.Screen
-                                                  name="index"
-                                                  options={{
-                                                    animationTypeForReplace: 'pop',
-                                                    animation: 'fade',
+                                        <BeaconDisclosureProvider>
+                                          <UnlockGateOptionsProvider>
+                                            <OnboardingProvider>
+                                              <NavigationThemeProvider
+                                                value={
+                                                  colorScheme === 'dark' ? DarkTheme : DefaultTheme
+                                                }>
+                                                <Stack
+                                                  screenOptions={{
+                                                    headerShown: false,
                                                     contentStyle: {
                                                       backgroundColor: 'transparent',
                                                     },
-                                                  }}
-                                                />
-                                                <Stack.Screen
-                                                  name="[...missing]"
-                                                  options={{
-                                                    headerShown: false,
-                                                  }}
-                                                />
+                                                    navigationBarTranslucent: true,
+                                                    ...(reduceMotion && {
+                                                      animation: 'fade',
+                                                    }),
+                                                  }}>
+                                                  <Stack.Screen
+                                                    name="index"
+                                                    options={{
+                                                      animationTypeForReplace: 'pop',
+                                                      animation: 'fade',
+                                                      contentStyle: {
+                                                        backgroundColor: 'transparent',
+                                                      },
+                                                    }}
+                                                  />
+                                                  <Stack.Screen
+                                                    name="[...missing]"
+                                                    options={{
+                                                      headerShown: false,
+                                                    }}
+                                                  />
 
-                                                <Stack.Screen
-                                                  name="(public)/introduction"
-                                                  options={{
-                                                    headerShown: false,
-                                                    animation: reduceMotion
-                                                      ? 'fade_from_bottom'
-                                                      : 'slide_from_bottom',
-                                                  }}
-                                                />
+                                                  <Stack.Screen
+                                                    name="(public)/introduction"
+                                                    options={{
+                                                      headerShown: false,
+                                                      animation: reduceMotion
+                                                        ? 'fade_from_bottom'
+                                                        : 'slide_from_bottom',
+                                                    }}
+                                                  />
 
-                                                <Stack.Screen
-                                                  name="(public)/home"
-                                                  options={{
-                                                    headerShown: false,
-                                                    animationTypeForReplace: 'pop',
-                                                  }}
-                                                />
+                                                  <Stack.Screen
+                                                    name="(public)/home"
+                                                    options={{
+                                                      headerShown: false,
+                                                      animationTypeForReplace: 'pop',
+                                                    }}
+                                                  />
 
-                                                <Stack.Screen
-                                                  name="(public)/on-premise"
-                                                  options={{
-                                                    headerShown: false,
-                                                  }}
-                                                />
-                                                <Stack.Screen
-                                                  name="(public)/attendance"
-                                                  options={{
-                                                    headerShown: false,
-                                                  }}
-                                                />
+                                                  <Stack.Screen
+                                                    name="(public)/on-premise"
+                                                    options={{
+                                                      headerShown: false,
+                                                    }}
+                                                  />
+                                                  <Stack.Screen
+                                                    name="(public)/attendance"
+                                                    options={{
+                                                      headerShown: false,
+                                                    }}
+                                                  />
 
-                                                <Stack.Screen
-                                                  name="(public)/events"
-                                                  options={{
-                                                    headerShown: false,
-                                                  }}
-                                                />
+                                                  <Stack.Screen
+                                                    name="(public)/events"
+                                                    options={{
+                                                      headerShown: false,
+                                                    }}
+                                                  />
 
-                                                <Stack.Screen
-                                                  name="(public)/messages"
-                                                  options={{
-                                                    headerShown: false,
-                                                  }}
-                                                />
+                                                  <Stack.Screen
+                                                    name="(public)/messages"
+                                                    options={{
+                                                      headerShown: false,
+                                                    }}
+                                                  />
 
-                                                <Stack.Screen
-                                                  name="(public)/chat"
-                                                  options={{
-                                                    headerShown: false,
-                                                    animation: reduceMotion
-                                                      ? 'fade_from_bottom'
-                                                      : 'slide_from_bottom',
-                                                  }}
-                                                />
-                                              </Stack>
-                                            </NavigationThemeProvider>
-                                          </OnboardingProvider>
-                                        </UnlockGateOptionsProvider>
+                                                  <Stack.Screen
+                                                    name="(public)/chat"
+                                                    options={{
+                                                      headerShown: false,
+                                                      animation: reduceMotion
+                                                        ? 'fade_from_bottom'
+                                                        : 'slide_from_bottom',
+                                                    }}
+                                                  />
+                                                </Stack>
+                                              </NavigationThemeProvider>
+                                            </OnboardingProvider>
+                                          </UnlockGateOptionsProvider>
+                                        </BeaconDisclosureProvider>
                                       </UpcomingEventsProvider>
                                     </PresenceProvider>
                                   </NewDeviceProvider>

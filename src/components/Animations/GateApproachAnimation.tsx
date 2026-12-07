@@ -16,7 +16,7 @@ import tw from 'twrnc';
 import type LottieView from 'lottie-react-native';
 import LockUnlockAnimation from '@/components/Animations/LockUnlockAnimation';
 import DurationGauge from '@/components/DurationGauge';
-import { theme } from '@/helpers/colors';
+import { GOOGLE_BLUE, GOOGLE_BLUE_ACCURACY, MAP_COLORS, theme } from '@/helpers/colors';
 import { CommutingMode } from '@/helpers/commute';
 
 // Pedestrian entrance, redrawn from the coworking access map with Google Maps colors.
@@ -172,22 +172,6 @@ const buildWalk = (isExiting: boolean) => {
   };
 };
 
-// Google Maps palettes.
-const COLORS = {
-  light: {
-    ground: '#F1F3F4',
-    building: '#E8EAED',
-    wall: '#9AA0A6',
-  },
-  dark: {
-    ground: '#202124',
-    building: '#2D2F33',
-    wall: '#5F6368',
-  },
-};
-const GOOGLE_BLUE = '#4285F4';
-const GOOGLE_BLUE_ACCURACY = 'rgba(66, 133, 244, 0.15)';
-
 const GateApproachAnimation = ({
   unlockDurationInMs,
   commutingMode,
@@ -200,7 +184,7 @@ const GateApproachAnimation = ({
   accessibilityLabel?: string;
 }) => {
   const isDark = tw.prefixMatch('dark');
-  const colors = isDark ? COLORS.dark : COLORS.light;
+  const colors = isDark ? MAP_COLORS.dark : MAP_COLORS.light;
   const reducedMotion = useReducedMotion();
   const animation = useRef<LottieView>(null);
   const unlockCount = Math.round(unlockDurationInMs / UNLOCK_INTERVAL_MS);
