@@ -38,6 +38,10 @@ export const membersQueryKeys = {
   allMessagesById: (id: string) => [...membersQueryKeys.byId(id), 'messages'] as const,
   messageById: (id: string, messageId: string) =>
     [...membersQueryKeys.allMessagesById(id), `${messageId}`] as const,
+  attendanceAnalyticsById: (id: string, from: string, to: string) =>
+    [...membersQueryKeys.byId(id), 'analytics', 'attendance', from, to] as const,
+  usageAnalyticsById: (id: string, from: string, to: string) =>
+    [...membersQueryKeys.byId(id), 'analytics', 'usage', from, to] as const,
 };
 
 export const onPremiseQueryKeys = {

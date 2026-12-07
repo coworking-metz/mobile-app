@@ -6,6 +6,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Animated, { BounceIn, BounceOut } from 'react-native-reanimated';
 import tw from 'twrnc';
+import { getAnalyticsHref } from '@/components/Analytics/AnalyticsScreen';
 import AppBottomSheet, {
   AppBottomSheetProps,
   AppBottomSheetRef,
@@ -204,6 +205,18 @@ const MemberBottomSheet: ForwardRefRenderFunction<
               </AppText>
             )}
           </ServiceRow>
+
+          {member?._id && includes(authStore.user?.roles, 'admin') && (
+            <Link asChild href={getAnalyticsHref(member._id, 'year')}>
+              <ServiceRow
+                withBottomDivider
+                label={t('analytics.title')}
+                prefixIcon="chart-bar"
+                style={tw`mx-3 px-3`}
+                suffixIcon="chevron-right"
+              />
+            </Link>
+          )}
 
           {!member?._id && (
             <View style={tw`mx-6 my-3 flex flex-row items-start gap-3`}>

@@ -1,0 +1,12 @@
+{
+  "title": "Période personnalisée",
+  "from": "Début",
+  "to": "Fin",
+  "presets": {
+    "thisYear": "Cette année",
+    "last30Days": "Les 30 derniers jours",
+    "last6Months": "Les 6 derniers mois",
+    "yearToDate": "Depuis le début de l'année",
+    "allTime": "Depuis toujours"
+  }
+}

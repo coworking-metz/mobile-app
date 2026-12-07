@@ -1,0 +1,69 @@
+{
+  "title": "Statistiques",
+  "description": "Votre présence et votre contribution",
+  "onFetch": {
+    "fail": "Impossible de récupérer vos statistiques"
+  },
+  "delta": {
+    "comparedTo": "vs {{period}}",
+    "same": "Comme en {{period}}",
+    "previousWeek": "la semaine précédente"
+  },
+  "chart": {
+    "title": "Présence",
+    "summary": "Résumé",
+    "previousPeriod": "la période précédente",
+    "presets": {
+      "1M": "1M",
+      "3M": "3M",
+      "6M": "6M",
+      "1Y": "1A"
+    },
+    "attendance": "Présence",
+    "favoriteWeekday": "Jour favori",
+    "units": {
+      "attended_one": "présent",
+      "attended_other": "présents",
+      "consumed_one": "consommé",
+      "consumed_other": "consommés",
+      "subscriptions_one": "abonnement",
+      "subscriptions_other": "abonnements",
+      "days_one": "journée",
+      "days_other": "journées",
+      "weekdaySuffix_one": "",
+      "weekdaySuffix_other": "s",
+      "visits_one": "venue",
+      "visits_other": "venues",
+      "tickets_one": "ticket",
+      "tickets_other": "tickets"
+    }
+  },
+  "attendance": {
+    "visits": "Venues",
+    "days": "Jours passés",
+    "perWeek": "Par semaine",
+    "empty": "Aucune présence sur cette période.",
+    "byWeekday": "Jours de la semaine",
+    "visitsCount_one": "{{count}} venue",
+    "visitsCount_other": "{{count}} venues",
+    "byMonth": "Présence par mois",
+    "byWeek": "Présence par semaine",
+    "byDay": "Présence par jour",
+    "weekShort": "S{{week}}"
+  },
+  "usage": {
+    "title": "Contribution",
+    "averagePerDay": "{{amount}} par jour de présence",
+    "split": "Tickets et abonnements",
+    "tickets": "Tickets",
+    "subscriptions": "Abonnements",
+    "subscriptionDays_one": "{{count}} jour",
+    "subscriptionDays_other": "{{count}} jours",
+    "ticketsCount_one": "{{count}} ticket",
+    "ticketsCount_other": "{{count}} tickets",
+    "savings": {
+      "saved": "Économisé",
+      "ticketValue": "Équivalent tickets"
+    }
+  }
+}

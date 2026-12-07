@@ -1,0 +1,69 @@
+{
+  "title": "Analytics",
+  "description": "Your attendance and contribution",
+  "onFetch": {
+    "fail": "Unable to fetch your statistics"
+  },
+  "delta": {
+    "comparedTo": "vs {{period}}",
+    "same": "Same as {{period}}",
+    "previousWeek": "previous week"
+  },
+  "chart": {
+    "title": "Attendance",
+    "summary": "Summary",
+    "previousPeriod": "previous period",
+    "presets": {
+      "1M": "1M",
+      "3M": "3M",
+      "6M": "6M",
+      "1Y": "1Y"
+    },
+    "attendance": "Attendance",
+    "favoriteWeekday": "Favourite day",
+    "units": {
+      "attended_one": "attended",
+      "attended_other": "attended",
+      "consumed_one": "consumed",
+      "consumed_other": "consumed",
+      "subscriptions_one": "subscription",
+      "subscriptions_other": "subscriptions",
+      "days_one": "day",
+      "days_other": "days",
+      "weekdaySuffix_one": "",
+      "weekdaySuffix_other": "s",
+      "visits_one": "visit",
+      "visits_other": "visits",
+      "tickets_one": "ticket",
+      "tickets_other": "tickets"
+    }
+  },
+  "attendance": {
+    "visits": "Visits",
+    "days": "Days spent",
+    "perWeek": "Per week",
+    "empty": "No attendance over this period.",
+    "byWeekday": "Days of the week",
+    "visitsCount_one": "{{count}} visit",
+    "visitsCount_other": "{{count}} visits",
+    "byMonth": "Attendance per month",
+    "byWeek": "Attendance per week",
+    "byDay": "Attendance per day",
+    "weekShort": "W{{week}}"
+  },
+  "usage": {
+    "title": "Contribution",
+    "averagePerDay": "{{amount}} per day of attendance",
+    "split": "Tickets and subscriptions",
+    "tickets": "Tickets",
+    "subscriptions": "Subscriptions",
+    "subscriptionDays_one": "{{count}} day",
+    "subscriptionDays_other": "{{count}} days",
+    "ticketsCount_one": "{{count}} ticket",
+    "ticketsCount_other": "{{count}} tickets",
+    "savings": {
+      "saved": "Saved",
+      "ticketValue": "Tickets equivalent"
+    }
+  }
+}
