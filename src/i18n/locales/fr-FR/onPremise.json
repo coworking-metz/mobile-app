@@ -212,6 +212,10 @@
     "credentials": {
       "fetch": "Obtenir les identifiants",
       "missingCapability": "Les identifiants Wi-Fi ne sont disponibles qu'aux visiteurs et adhérents.",
+      "onCopy": {
+        "fail": "Impossible de copier dans le presse-papiers",
+        "success": "Copié"
+      },
       "onFetch": {
         "fail": "Impossible de récupérer les\u00A0identifiants\u00A0Wi-Fi"
       },

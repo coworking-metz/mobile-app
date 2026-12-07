@@ -1,4 +1,5 @@
 import { useTrueSheet } from '@lodev09/react-native-true-sheet';
+import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import React, { forwardRef, ForwardRefRenderFunction, useCallback, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -12,6 +13,7 @@ import AppBottomSheet, {
   AppBottomSheetProps,
   AppBottomSheetRef,
 } from '@/components/AppBottomSheet';
+import AppIconButton from '@/components/AppIconButton';
 import AppRoundedButton from '@/components/AppRoundedButton';
 import AppText from '@/components/AppText';
 import AppTextLink from '@/components/AppTextLink';
@@ -21,6 +23,7 @@ import { getWifiCredentials } from '@/services/api/services';
 import { WORDPRESS_BASE_URL } from '@/services/environment';
 import useAuthStore from '@/stores/auth';
 import useNoticeStore from '@/stores/notice';
+import useToastStore, { TOAST_SUCCESS_TIMEOUT } from '@/stores/toast';
 
 const WifiBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBottomSheetProps> = (
   { style, onClose },
@@ -30,6 +33,7 @@ const WifiBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBottomShee
   const trueSheet = useTrueSheet();
   const user = useAuthStore((s) => s.user);
   const noticeStore = useNoticeStore();
+  const toastStore = useToastStore();
   const [ssid, setSSID] = useState<string | null>(null);
   const [password, setPassword] = useState<string | null>(null);
   const [isLoading, setLoading] = useState(false);
@@ -48,6 +52,23 @@ const WifiBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBottomShee
       )
       .finally(() => setLoading(false));
   }, [noticeStore]);
+
+  const onCopy = useCallback(
+    (text: string) => {
+      Clipboard.setStringAsync(text)
+        .then(() =>
+          toastStore.add({
+            message: t('onPremise.wifi.credentials.onCopy.success'),
+            type: 'success',
+            timeout: TOAST_SUCCESS_TIMEOUT,
+          }),
+        )
+        .catch((error) =>
+          noticeStore.addError(error, { title: t('onPremise.wifi.credentials.onCopy.fail') }),
+        );
+    },
+    [toastStore, noticeStore, t],
+  );
 
   return (
     <AppBottomSheet
@@ -84,15 +105,44 @@ const WifiBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBottomShee
 
       {ssid || password ? (
         <Animated.View entering={FadeIn.delay(100)} style={tw`my-3 flex flex-col`}>
-          <SectionTitle title={t('onPremise.wifi.credentials.ssid.label')} />
-          <AppText style={tw`text-left text-2xl font-bold text-slate-900 dark:text-gray-200`}>
-            {ssid && <RandomReveal isPlaying characters={ssid} duration={2} />}
-          </AppText>
+          {ssid && (
+            <>
+              <SectionTitle title={t('onPremise.wifi.credentials.ssid.label')} />
+              <View style={tw`flex flex-row items-center gap-2`}>
+                <AppText
+                  style={tw`flex-1 text-left text-2xl font-bold text-slate-900 dark:text-gray-200`}>
+                  <RandomReveal isPlaying characters={ssid} duration={2} />
+                </AppText>
+                <AppIconButton
+                  icon="content-copy"
+                  iconSize={20}
+                  style={tw`size-10 shrink-0`}
+                  onPress={() => onCopy(ssid)}
+                />
+              </View>
+            </>
+          )}
 
-          <SectionTitle style={tw`mt-3`} title={t('onPremise.wifi.credentials.password.label')} />
-          <AppText style={tw`text-left text-2xl font-bold text-slate-900 dark:text-gray-200`}>
-            {password && <RandomReveal isPlaying characters={password} duration={2} />}
-          </AppText>
+          {password && (
+            <>
+              <SectionTitle
+                style={tw`mt-3`}
+                title={t('onPremise.wifi.credentials.password.label')}
+              />
+              <View style={tw`flex flex-row items-center gap-2`}>
+                <AppText
+                  style={tw`flex-1 text-left text-2xl font-bold text-slate-900 dark:text-gray-200`}>
+                  <RandomReveal isPlaying characters={password} duration={2} />
+                </AppText>
+                <AppIconButton
+                  icon="content-copy"
+                  iconSize={20}
+                  style={tw`size-10 shrink-0`}
+                  onPress={() => onCopy(password)}
+                />
+              </View>
+            </>
+          )}
         </Animated.View>
       ) : (
         <Animated.View exiting={FadeOutDown} style={tw`mt-2 w-full`}>
