@@ -19,7 +19,7 @@ const CommutingModeSegmentedControl = ({ style }: { style?: StyleProp<ViewStyle>
       tabs={COMMUTING_MODES.map((mode) => (
         <View
           key={`commuting-mode-${mode}`}
-          style={tw`flex shrink grow basis-0 flex-col items-center gap-1`}>
+          style={tw`flex-col items-center gap-1`}>
           <AppIcon
             color={tw.prefixMatch('dark') ? tw.color('gray-200') : tw.color('gray-700')}
             icon={getCommuteModeIcon(mode)}
