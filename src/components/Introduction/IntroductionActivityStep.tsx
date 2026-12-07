@@ -29,7 +29,7 @@ const IntroductionActivityStep = ({
           !isNil(containerHeight) && {
             height: isWide ? containerHeight : containerHeight / 2,
           },
-          isWide && `grow basis-0 justify-center`,
+          isWide && `w-1/2 justify-center`,
         )}>
         <WorkingGirlOnComputerAnimation
           loop
@@ -42,7 +42,7 @@ const IntroductionActivityStep = ({
       <View
         style={tw.style(
           `mt-4 flex flex-col justify-start self-stretch`,
-          isWide && `mt-0 grow basis-0`,
+          isWide && `mt-0 w-1/2`,
           // fixed offset so text starts at the same height on every step
           isWide && !isNil(containerHeight) && { paddingTop: containerHeight / 4 },
         )}>
