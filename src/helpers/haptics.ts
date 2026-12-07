@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 export enum HapticFeedbackType {
   Light = 'light',
   Medium = 'medium',
+  Selection = 'selection',
 }
 
 export const vibrate = (type: HapticFeedbackType) => {
@@ -20,6 +21,13 @@ export const vibrate = (type: HapticFeedbackType) => {
         Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Clock_Tick);
       } else {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      }
+      break;
+    case HapticFeedbackType.Selection:
+      if (Platform.OS === 'android') {
+        Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Segment_Frequent_Tick);
+      } else {
+        Haptics.selectionAsync();
       }
       break;
   }

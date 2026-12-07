@@ -1,0 +1,18 @@
+{
+  "duration_one": "{{count}} day",
+  "duration_other": "{{count}} days",
+  "durationMonths_one": "{{count}} month",
+  "durationMonths_other": "{{count}} months",
+  "durationYears_one": "{{count}} year",
+  "durationYears_other": "{{count}} years",
+  "from": "Start",
+  "presets": {
+    "fullHistory": "Full history",
+    "last3Months": "Last 3 months",
+    "last6Months": "Last 6 months",
+    "thisMonth": "This month",
+    "thisYear": "This year"
+  },
+  "title": "Period",
+  "to": "End"
+}

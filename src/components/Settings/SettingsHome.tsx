@@ -44,7 +44,7 @@ import SectionTitle from '@/components/Layout/SectionTitle';
 import ServiceRow from '@/components/Layout/ServiceRow';
 import ServiceRowLink from '@/components/Layout/ServiceRowLink';
 import LoadingProgressBar from '@/components/LoadingProgressBar';
-import PresenceGraph from '@/components/Settings/PresenceGraph';
+import PresenceGraph, { MEMBER_MINIMUM_SQUARES } from '@/components/Settings/PresenceGraph';
 import ThemePicker from '@/components/Settings/ThemePicker';
 import { useAppAuth } from '@/context/auth';
 import { useAppContact } from '@/context/contact';
@@ -117,7 +117,6 @@ const Settings = ({ style, from }: { from?: string; style?: StyleProp<ViewStyle>
   }, [upcomingEventsPeriod.count, upcomingEventsPeriod.unit, t]);
 
   const {
-    isPending: isPendingActivity,
     isFetching: isFetchingActivity,
     data: activity,
     error: activityError,
@@ -421,10 +420,10 @@ const Settings = ({ style, from }: { from?: string; style?: StyleProp<ViewStyle>
                 activity={activity}
                 activityCount={profile?.totalActivity}
                 contentStyle={presenceGraphInsets}
-                minimumSquares={!!authStore.user?.id ? 45 : 144}
-                pending={isPendingActivity}
+                loading={isFetchingActivity || isFetchingProfile}
+                minimumSquares={!!authStore.user?.id ? MEMBER_MINIMUM_SQUARES : 144}
                 selectedDate={selectedActivity?.date}
-                style={tw`grow-0`}
+                style={tw`mt-3 grow-0`}
                 withDescription={!!profile}
                 onDateSelect={onDateSelect}
               />
@@ -477,6 +476,20 @@ const Settings = ({ style, from }: { from?: string; style?: StyleProp<ViewStyle>
                         label={t('devices.title')}
                         prefixIcon="devices"
                         selected={isWide && pathname.startsWith('/settings/devices')}
+                        style={tw`px-3`}
+                        suffixIcon="chevron-right"
+                      />
+                    </Link>
+                    <Link
+                      asChild
+                      href={{
+                        pathname: '/analytics/attendance/[memberId]',
+                        params: { memberId: authStore.user.id },
+                      }}>
+                      <ServiceRow
+                        withBottomDivider
+                        label={t('analytics.title')}
+                        prefixIcon="chart-bar"
                         style={tw`px-3`}
                         suffixIcon="chevron-right"
                       />
