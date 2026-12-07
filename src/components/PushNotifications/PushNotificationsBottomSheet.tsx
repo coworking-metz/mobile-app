@@ -12,15 +12,16 @@ import AppSwitch from '@/components/AppSwitch';
 import AppText from '@/components/AppText';
 import AppTextLink from '@/components/AppTextLink';
 import ServiceRow from '@/components/Layout/ServiceRow';
-import { useAppPushNotifications } from '@/context/push-notifications';
 
 const PushNotificationsBottomSheet: ForwardRefRenderFunction<
   AppBottomSheetRef,
-  AppBottomSheetProps
-> = ({ style, onClose }, forwardedRef) => {
+  AppBottomSheetProps & {
+    arePushNotificationsEnabled?: boolean;
+    togglePushNotifications: (shouldEnable?: boolean) => Promise<boolean>;
+  }
+> = ({ style, onClose, arePushNotificationsEnabled, togglePushNotifications }, forwardedRef) => {
   const { t } = useTranslation();
   const trueSheet = useTrueSheet();
-  const { arePushNotificationsEnabled, togglePushNotifications } = useAppPushNotifications();
   const [pushNotificationsEnabled, setPushNotificationsEnabled] = useState(
     arePushNotificationsEnabled,
   );
