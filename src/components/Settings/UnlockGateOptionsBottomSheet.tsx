@@ -30,6 +30,7 @@ import FetchBadge from '@/components/FetchBadge';
 import SectionTitle from '@/components/Layout/SectionTitle';
 import ServiceRow from '@/components/Layout/ServiceRow';
 import LoadingProgressBar from '@/components/LoadingProgressBar';
+import { useBeaconDisclosure } from '@/context/beacon-disclosure';
 import { useAppPermissions } from '@/context/permissions';
 import useAppState from '@/helpers/app-state';
 import { requestBluetoothPermission } from '@/helpers/label-printer';
@@ -63,6 +64,7 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
   const [isNotificationGranted, setNotificationGranted] = useState<boolean | null>(null);
   const activeSince = useAppState();
   const renderPermissionsBottomSheet = useAppPermissions();
+  const disclose = useBeaconDisclosure();
   const withGateUnlockOnApproachNotification = useSettingsStore(
     (state) => state.withGateUnlockOnApproachNotification,
   );
@@ -92,21 +94,26 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
     }
   }, [options]);
 
-  const onToggleGateUnlockOnApproach = useCallback(async (willEnable: boolean) => {
-    if (!willEnable) {
-      useSettingsStore.setState({ withGateUnlockOnApproach: false });
-      return;
-    }
+  const onToggleGateUnlockOnApproach = useCallback(
+    async (willEnable: boolean) => {
+      if (!willEnable) {
+        useSettingsStore.setState({ withGateUnlockOnApproach: false });
+        return;
+      }
 
-    const isAlwaysGranted = await requestBeaconLocationPermission();
-    // Reverts the switch if the user only grants "When In Use" — monitoring
-    // can't survive the app being killed without "Always".
-    if (isAlwaysGranted) {
-      // Not required by CoreLocation monitoring, but lets the app report Bluetooth state.
-      await requestBluetoothPermission().catch(() => false);
-    }
-    useSettingsStore.setState({ withGateUnlockOnApproach: isAlwaysGranted });
-  }, []);
+      if (!(await disclose())) return;
+
+      const isAlwaysGranted = await requestBeaconLocationPermission();
+      // Reverts the switch if the user only grants "When In Use" — monitoring
+      // can't survive the app being killed without "Always".
+      if (isAlwaysGranted) {
+        // Not required by CoreLocation monitoring, but lets the app report Bluetooth state.
+        await requestBluetoothPermission().catch(() => false);
+      }
+      useSettingsStore.setState({ withGateUnlockOnApproach: isAlwaysGranted });
+    },
+    [disclose],
+  );
 
   useEffect(() => {
     Notifications.getPermissionsAsync()
@@ -211,11 +218,7 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
         description={t('settings.home.unlockGateOptions.beacon.hint')}
         label={t('settings.home.unlockGateOptions.beacon.label')}
         style={tw`px-0`}>
-        <AppSwitch
-          disabled={!isBeaconMonitoringAvailable}
-          value={withGateUnlockOnApproach}
-          onValueChange={onToggleGateUnlockOnApproach}
-        />
+        <AppSwitch value={withGateUnlockOnApproach} onValueChange={onToggleGateUnlockOnApproach} />
       </ServiceRow>
       {!isBeaconMonitoringAvailable ? (
         <AppAlert
@@ -240,24 +243,22 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
           />
         </AppAlert>
       )}
-      <View style={tw`ml-9 mt-3`}>
-        <ServiceRow
-          description={t('settings.home.unlockGateOptions.beacon.notify.description')}
-          label={t('settings.home.unlockGateOptions.beacon.notify.label')}
-          style={tw`px-0`}>
-          <AppSwitch
-            disabled={!isBeaconMonitoringAvailable}
-            value={withGateUnlockOnApproachNotification && !!isNotificationGranted}
-            onValueChange={onToggleGateUnlockOnApproachNotification}
-          />
-        </ServiceRow>
-        <ServiceRow
-          description={t('settings.home.unlockGateOptions.beacon.commute.description')}
-          label={t('settings.home.unlockGateOptions.beacon.commute.label')}
-          style={tw`mt-3 px-0`}
+
+      <ServiceRow
+        description={t('settings.home.unlockGateOptions.beacon.commute.description')}
+        label={t('settings.home.unlockGateOptions.beacon.commute.label')}
+        style={tw`mt-3 px-0`}
+      />
+      <CommutingModeSegmentedControl />
+      <ServiceRow
+        description={t('settings.home.unlockGateOptions.beacon.notify.description')}
+        label={t('settings.home.unlockGateOptions.beacon.notify.label')}
+        style={tw`mt-3 px-0`}>
+        <AppSwitch
+          value={withGateUnlockOnApproachNotification && !!isNotificationGranted}
+          onValueChange={onToggleGateUnlockOnApproachNotification}
         />
-        <CommutingModeSegmentedControl />
-      </View>
+      </ServiceRow>
     </AppBottomSheet>
   );
 };

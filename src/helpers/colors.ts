@@ -88,3 +88,19 @@ export const invertColor = (hex: string, blackOrWhite?: boolean, named?: boolean
   // pad each with zeros and return
   return `#${padZero(red)}${padZero(green)}${padZero(blue)}`;
 };
+
+// Google Maps palettes.
+export const MAP_COLORS = {
+  light: {
+    ground: '#F1F3F4',
+    building: '#E8EAED',
+    wall: '#9AA0A6',
+  },
+  dark: {
+    ground: '#202124',
+    building: '#2D2F33',
+    wall: '#5F6368',
+  },
+};
+export const GOOGLE_BLUE = '#4285F4';
+export const GOOGLE_BLUE_ACCURACY = 'rgba(66, 133, 244, 0.15)';
