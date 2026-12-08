@@ -266,3 +266,78 @@ export const restoreMemberMessage = async (
     ({ data }) => data,
   );
 };
+
+export interface ApiAnalyticsPeriod {
+  from: string; // YYYY-MM-DD
+  to: string; // YYYY-MM-DD
+}
+
+export type ApiAnalyticsGranularity = 'week' | 'month' | 'year';
+
+type ApiAttendanceCount = {
+  days: number; // time on site, a half day counts for 0.5
+  visits: number; // distinct presence dates
+};
+
+type ApiOrdersCount = {
+  amount: number;
+  count: number; // orders
+  quantity: number; // items bought: a tickets order holds several tickets
+};
+
+type ApiOrdersBucket = ApiOrdersCount & {
+  tickets: ApiOrdersCount;
+  subscriptions: ApiOrdersCount;
+};
+
+type ApiContributionBucket = {
+  amount: number;
+  tickets: { count: number; amount: number };
+  subscriptions: { days: number; amount: number; attended: number }; // attended: time on site meanwhile
+};
+
+export interface ApiMemberAttendanceAnalytics extends ApiAnalyticsPeriod, ApiAttendanceCount {
+  byWeek: (ApiAttendanceCount & { week: string })[]; // YYYY-Www
+  byMonth: (ApiAttendanceCount & { month: string })[]; // YYYY-MM
+  byYear: (ApiAttendanceCount & { year: string })[]; // YYYY
+  byWeekday: (ApiAttendanceCount & { weekday: number })[]; // 0 = Sunday ... 6 = Saturday
+}
+
+export interface ApiMemberUsageAnalytics extends ApiAnalyticsPeriod {
+  orders: ApiOrdersBucket & {
+    byWeek: (ApiOrdersBucket & { week: string })[];
+    byMonth: (ApiOrdersBucket & { month: string })[];
+    byYear: (ApiOrdersBucket & { year: string })[];
+  };
+  // what the usage was worth: subscription days (even when absent) and tickets consumed
+  contribution: ApiContributionBucket & {
+    byWeek: (ApiContributionBucket & { week: string })[];
+    byMonth: (ApiContributionBucket & { month: string })[];
+    byYear: (ApiContributionBucket & { year: string })[];
+  };
+  days: number;
+  averageContributionPerDay: number | null;
+  receivedValue: number;
+  comparison: {
+    allTickets: { amount: number; tickets: number };
+    allSubscriptions: { amount: number; subscriptions: number };
+  };
+}
+
+export const getMemberAttendanceAnalytics = async (
+  memberId: string,
+  period: ApiAnalyticsPeriod,
+): Promise<ApiMemberAttendanceAnalytics> => {
+  return HTTP.get(`/api/members/${memberId}/analytics/attendance`, { params: period }).then(
+    ({ data }) => data,
+  );
+};
+
+export const getMemberUsageAnalytics = async (
+  memberId: string,
+  period: ApiAnalyticsPeriod,
+): Promise<ApiMemberUsageAnalytics> => {
+  return HTTP.get(`/api/members/${memberId}/analytics/usage`, { params: period }).then(
+    ({ data }) => data,
+  );
+};

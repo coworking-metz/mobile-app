@@ -1,0 +1,12 @@
+{
+  "title": "Custom period",
+  "from": "Start",
+  "to": "End",
+  "presets": {
+    "thisYear": "This year",
+    "last30Days": "Last 30 days",
+    "last6Months": "Last 6 months",
+    "yearToDate": "Year to date",
+    "allTime": "All time"
+  }
+}

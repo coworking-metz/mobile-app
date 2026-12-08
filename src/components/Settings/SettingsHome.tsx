@@ -28,6 +28,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import tw, { useDeviceContext } from 'twrnc';
+import { getAnalyticsHref } from '@/components/Analytics/AnalyticsScreen';
 import { AppTopFader } from '@/components/AppFader';
 import AppIcon from '@/components/AppIcon';
 import AppIconButton from '@/components/AppIconButton';
@@ -477,6 +478,15 @@ const Settings = ({ style, from }: { from?: string; style?: StyleProp<ViewStyle>
                         label={t('devices.title')}
                         prefixIcon="devices"
                         selected={isWide && pathname.startsWith('/settings/devices')}
+                        style={tw`px-3`}
+                        suffixIcon="chevron-right"
+                      />
+                    </Link>
+                    <Link asChild href={getAnalyticsHref(authStore.user.id, 'year')}>
+                      <ServiceRow
+                        withBottomDivider
+                        label={t('analytics.title')}
+                        prefixIcon="chart-bar"
                         style={tw`px-3`}
                         suffixIcon="chevron-right"
                       />
