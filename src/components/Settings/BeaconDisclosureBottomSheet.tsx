@@ -17,6 +17,7 @@ import AppBottomSheet, {
 } from '@/components/AppBottomSheet';
 import AppRoundedButton from '@/components/AppRoundedButton';
 import AppText from '@/components/AppText';
+import AppTextButton from '@/components/AppTextButton';
 import AppTextLink from '@/components/AppTextLink';
 import useSettingsStore from '@/stores/settings';
 
@@ -75,6 +76,14 @@ const BeaconDisclosureBottomSheet: ForwardRefRenderFunction<
           bottomSheetRef.current?.close();
         }}
       />
+      {/* Explicit refusal: Play policy doesn't count dismissing as a choice. */}
+      <AppTextButton
+        style={tw`mx-auto mt-4 w-full max-w-sm`}
+        onPress={() => bottomSheetRef.current?.close()}>
+        <AppText style={tw`text-base font-medium text-slate-900 dark:text-gray-200`}>
+          {t('settings.home.unlockGateOptions.beacon.disclosure.decline')}
+        </AppText>
+      </AppTextButton>
     </AppBottomSheet>
   );
 };

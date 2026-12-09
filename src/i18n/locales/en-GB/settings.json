@@ -29,7 +29,8 @@
         "description": "When enabled, the gate automatically unlocks without having to open the app.\n\nAdditional <0>permissions</0> are required, such as access to Bluetooth and <1>location at all times</1>.",
         "disclosure": {
           "accept": "Accept",
-          "description": "To unlock the gate automatically when you arrive, the app accesses your location and Bluetooth, including in the background.\n\nThis data stays on your phone only: it is never collected, sent or shared.\n\nYou can revoke this choice at any time in the <0>privacy</0> settings.",
+          "decline": "Decline",
+          "description": "This app collects location data to unlock the gate automatically when you arrive, even when the app is closed or not in use. It also uses Bluetooth to detect the nearby gate.\n\nYour location is processed on your phone only: it is never sent to our servers or shared.\n\nYou can revoke this choice at any time in the <0>privacy</0> settings.",
           "title": "Background location"
         },
         "hint": "on approach",

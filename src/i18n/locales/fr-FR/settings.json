@@ -29,7 +29,8 @@
         "description": "Lorsque activée, le portail se déverrouille automatiquement sans avoir besoin d'ouvrir l'application.\n\nDes <0>autorisations</0> supplémentaires sont nécessaires, comme l'accès au Bluetooth et à la <1>localisation en permanence</1>.",
         "disclosure": {
           "accept": "Accepter",
-          "description": "Pour déverrouiller automatiquement le portail à votre arrivée, l'application accède à votre localisation et au Bluetooth, y compris en arrière-plan.\n\nCes données restent uniquement sur votre téléphone : elles ne sont ni collectées, ni envoyées, ni partagées.\n\nVous pouvez révoquer ce choix à tout moment dans les réglages de <0>confidentialité</0>.",
+          "decline": "Refuser",
+          "description": "Cette application collecte des données de localisation pour déverrouiller automatiquement le portail à votre arrivée, même lorsque l'application est fermée ou n'est pas utilisée. Elle utilise aussi le Bluetooth pour détecter le portail à proximité.\n\nVotre position est traitée uniquement sur votre téléphone : elle n'est jamais envoyée à nos serveurs ni partagée.\n\nVous pouvez révoquer ce choix à tout moment dans les réglages de <0>confidentialité</0>.",
           "title": "Localisation en arrière-plan"
         },
         "hint": "à l'approche",
