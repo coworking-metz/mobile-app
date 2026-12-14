@@ -1,8 +1,8 @@
 diff --git a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetView.mm b/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetView.mm
-index f7e4c00..9b69210 100644
+index 38e960e..c04fd3a 100644
 --- a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetView.mm
 +++ b/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetView.mm
-@@ -396,6 +396,10 @@ static void TrueSheetRunAfterTransition(UIViewController *controller, dispatch_b
+@@ -443,6 +443,10 @@ static void TrueSheetRunAfterTransition(UIViewController *controller, dispatch_b
        // measure before the sheet presents (parity with Android).
        UIWindow *window = [WindowUtil keyWindow];
        size = window ? window.bounds.size : UIScreen.mainScreen.bounds.size;
@@ -14,10 +14,10 @@ index f7e4c00..9b69210 100644
      [self viewControllerDidChangeSize:size];
    }
 diff --git a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm b/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm
-index 934afe4..ce23302 100644
+index 906ad86..685b2c8 100644
 --- a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm
 +++ b/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm
-@@ -317,6 +317,15 @@ static BOOL TrueSheetIsPhoneIdiom(void) {
+@@ -306,6 +306,15 @@ static BOOL TrueSheetIsPhoneIdiom(void) {
      return 0;
    }
  
@@ -33,7 +33,7 @@ index 934afe4..ce23302 100644
    // Floating sheets (iOS 26+) get no bottom inset
    if (@available(iOS 26.0, *)) {
      if (height <= TrueSheetFloatingDetentMaxHeight) {
-@@ -324,7 +333,6 @@ static BOOL TrueSheetIsPhoneIdiom(void) {
+@@ -313,7 +322,6 @@ static BOOL TrueSheetIsPhoneIdiom(void) {
      }
    }
  

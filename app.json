@@ -35,11 +35,11 @@
         "CFBundleAllowMixedLocalizations": true,
         "ITSAppUsesNonExemptEncryption": false,
         "NSBluetoothAlwaysUsageDescription": "Allow $(PRODUCT_NAME) to use Bluetooth to unlock the coworking gate automatically and print labels.",
-        "NSCalendarsFullAccessUsageDescription": "Allow $(PRODUCT_NAME) to access your calendar",
-        "NSCalendarsUsageDescription": "Allow $(PRODUCT_NAME) to access your calendar",
         "NSBonjourServices": [
           "_lnp._tcp"
         ],
+        "NSCalendarsFullAccessUsageDescription": "Allow $(PRODUCT_NAME) to access your calendar",
+        "NSCalendarsUsageDescription": "Allow $(PRODUCT_NAME) to access your calendar",
         "NSLocalNetworkUsageDescription": "Allow $(PRODUCT_NAME) to detect your device on the coworking network to pair it automatically.",
         "NSRemindersFullAccessUsageDescription": "Allow $(PRODUCT_NAME) to access your reminders",
         "NSRemindersUsageDescription": "Allow $(PRODUCT_NAME) to access your reminders"
@@ -115,6 +115,7 @@
       "expo-quick-actions",
       "expo-router",
       "expo-secure-store",
+      "expo-status-bar",
       "expo-web-browser",
       [
         "react-native-ble-plx",
