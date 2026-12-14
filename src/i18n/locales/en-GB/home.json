@@ -234,10 +234,6 @@
       "onUnlocked": {
         "description": "for {{duration}}",
         "title": "Gate unlocked"
-      },
-      "onScanning": {
-        "description": "Looking for the gate beacon",
-        "title": "Hands-free unlock enabled"
       }
     },
     "label": {
