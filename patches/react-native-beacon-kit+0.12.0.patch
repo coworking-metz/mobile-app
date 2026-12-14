@@ -1,3 +1,16 @@
+diff --git a/node_modules/react-native-beacon-kit/android/src/main/java/com/reactnativebeacon/BeaconModule.kt b/node_modules/react-native-beacon-kit/android/src/main/java/com/reactnativebeacon/BeaconModule.kt
+index 0f6fcc2..ea28058 100644
+--- a/node_modules/react-native-beacon-kit/android/src/main/java/com/reactnativebeacon/BeaconModule.kt
++++ b/node_modules/react-native-beacon-kit/android/src/main/java/com/reactnativebeacon/BeaconModule.kt
+@@ -98,6 +98,8 @@ class BeaconModule(reactContext: ReactApplicationContext) :
+ 
+     val manager = getOrCreateBeaconManager()
+ 
++    if (config.hasKey("intentScanning")) manager.setIntentScanningStrategyEnabled(config.getBoolean("intentScanning"))
++
+     if (config.hasKey("scanPeriod")) userForegroundScanPeriod = config.getDouble("scanPeriod").toLong()
+     if (config.hasKey("backgroundScanPeriod")) userBackgroundScanPeriod = config.getDouble("backgroundScanPeriod").toLong()
+ 
 diff --git a/node_modules/react-native-beacon-kit/ios/Beacon.mm b/node_modules/react-native-beacon-kit/ios/Beacon.mm
 index 59c759e..9dd2cf3 100644
 --- a/node_modules/react-native-beacon-kit/ios/Beacon.mm
@@ -168,3 +181,75 @@ index 59c759e..9dd2cf3 100644
      BOOL permissionsGranted = locationPermissionGranted;
      BOOL canScanInForeground =
          bluetoothEnabled &&
+diff --git a/node_modules/react-native-beacon-kit/lib/typescript/commonjs/src/native/NativeBeacon.d.ts b/node_modules/react-native-beacon-kit/lib/typescript/commonjs/src/native/NativeBeacon.d.ts
+index 20cdd54..6bdeb3f 100644
+--- a/node_modules/react-native-beacon-kit/lib/typescript/commonjs/src/native/NativeBeacon.d.ts
++++ b/node_modules/react-native-beacon-kit/lib/typescript/commonjs/src/native/NativeBeacon.d.ts
+@@ -15,6 +15,7 @@ export interface Spec extends TurboModule {
+         scanPeriod?: number;
+         backgroundScanPeriod?: number;
+         betweenScanPeriod?: number;
++        intentScanning?: boolean;
+         foregroundService?: boolean;
+         foregroundServiceNotification?: Readonly<{
+             title?: string;
+diff --git a/node_modules/react-native-beacon-kit/lib/typescript/commonjs/src/types.d.ts b/node_modules/react-native-beacon-kit/lib/typescript/commonjs/src/types.d.ts
+index ad83779..1983a3b 100644
+--- a/node_modules/react-native-beacon-kit/lib/typescript/commonjs/src/types.d.ts
++++ b/node_modules/react-native-beacon-kit/lib/typescript/commonjs/src/types.d.ts
+@@ -54,6 +54,7 @@ export interface BeaconScanConfig {
+      */
+     backgroundScanPeriod?: number;
+     betweenScanPeriod?: number;
++    intentScanning?: boolean;
+     foregroundService?: boolean;
+     foregroundServiceNotification?: ForegroundServiceNotificationConfig;
+     kalmanFilter?: KalmanConfig;
+diff --git a/node_modules/react-native-beacon-kit/lib/typescript/module/src/native/NativeBeacon.d.ts b/node_modules/react-native-beacon-kit/lib/typescript/module/src/native/NativeBeacon.d.ts
+index 20cdd54..6bdeb3f 100644
+--- a/node_modules/react-native-beacon-kit/lib/typescript/module/src/native/NativeBeacon.d.ts
++++ b/node_modules/react-native-beacon-kit/lib/typescript/module/src/native/NativeBeacon.d.ts
+@@ -15,6 +15,7 @@ export interface Spec extends TurboModule {
+         scanPeriod?: number;
+         backgroundScanPeriod?: number;
+         betweenScanPeriod?: number;
++        intentScanning?: boolean;
+         foregroundService?: boolean;
+         foregroundServiceNotification?: Readonly<{
+             title?: string;
+diff --git a/node_modules/react-native-beacon-kit/lib/typescript/module/src/types.d.ts b/node_modules/react-native-beacon-kit/lib/typescript/module/src/types.d.ts
+index ad83779..1983a3b 100644
+--- a/node_modules/react-native-beacon-kit/lib/typescript/module/src/types.d.ts
++++ b/node_modules/react-native-beacon-kit/lib/typescript/module/src/types.d.ts
+@@ -54,6 +54,7 @@ export interface BeaconScanConfig {
+      */
+     backgroundScanPeriod?: number;
+     betweenScanPeriod?: number;
++    intentScanning?: boolean;
+     foregroundService?: boolean;
+     foregroundServiceNotification?: ForegroundServiceNotificationConfig;
+     kalmanFilter?: KalmanConfig;
+diff --git a/node_modules/react-native-beacon-kit/src/native/NativeBeacon.ts b/node_modules/react-native-beacon-kit/src/native/NativeBeacon.ts
+index 8957044..891cc37 100644
+--- a/node_modules/react-native-beacon-kit/src/native/NativeBeacon.ts
++++ b/node_modules/react-native-beacon-kit/src/native/NativeBeacon.ts
+@@ -27,6 +27,7 @@ export interface Spec extends TurboModule {
+       scanPeriod?: number;
+       backgroundScanPeriod?: number;
+       betweenScanPeriod?: number;
++      intentScanning?: boolean;
+       foregroundService?: boolean;
+       foregroundServiceNotification?: Readonly<{
+         title?: string;
+diff --git a/node_modules/react-native-beacon-kit/src/types.ts b/node_modules/react-native-beacon-kit/src/types.ts
+index fd6d8bf..4231f34 100644
+--- a/node_modules/react-native-beacon-kit/src/types.ts
++++ b/node_modules/react-native-beacon-kit/src/types.ts
+@@ -67,6 +67,7 @@ export interface BeaconScanConfig {
+    */
+   backgroundScanPeriod?: number;
+   betweenScanPeriod?: number;
++  intentScanning?: boolean;
+   foregroundService?: boolean;
+   foregroundServiceNotification?: ForegroundServiceNotificationConfig;
+   kalmanFilter?: KalmanConfig;

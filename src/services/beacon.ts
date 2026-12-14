@@ -313,14 +313,7 @@ const applySetting = async (enabled: boolean): Promise<void> => {
     const Beacon = await ensureBeaconInitialized();
     beaconLogger.info(`Environment: ${JSON.stringify(await Beacon.getEnvironmentState())}`);
     if (enabled && Platform.OS === 'android' && (await Beacon.checkPermissions())) {
-      Beacon.configure({
-        foregroundService: true,
-        betweenScanPeriod: 0,
-        foregroundServiceNotification: {
-          title: i18n.t('home.unlockGate.handsfree.onScanning.title'),
-          text: i18n.t('home.unlockGate.handsfree.onScanning.description'),
-        },
-      });
+      Beacon.configure({ intentScanning: true });
     }
     applyMonitoringState(Beacon, enabled);
   } catch (error) {
