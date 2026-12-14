@@ -65,27 +65,17 @@ const PillBars = ({
               pressed && tw`opacity-60`,
             ]}
             onPress={onPress}>
-            <View style={tw`relative`}>
-              {index === starredIndex && (
-                <AppIcon
-                  color={tw.color('amber-500')}
-                  icon="star"
-                  size={14}
-                  style={tw`absolute right-full top-[5px] mr-0.5`}
-                />
-              )}
-              <AppText
-                numberOfLines={1}
-                style={[
-                  tw`h-6 text-sm capitalize leading-6 text-slate-500 dark:text-neutral-400`,
-                  { minWidth: labelWidth },
-                ]}
-                onLayout={({ nativeEvent }) =>
-                  setLabelWidth((width) => Math.max(width, Math.ceil(nativeEvent.layout.width)))
-                }>
-                {label}
-              </AppText>
-            </View>
+            <AppText
+              numberOfLines={1}
+              style={[
+                tw`h-6 text-sm capitalize leading-6 text-slate-500 dark:text-neutral-400`,
+                { minWidth: labelWidth },
+              ]}
+              onLayout={({ nativeEvent }) =>
+                setLabelWidth((width) => Math.max(width, Math.ceil(nativeEvent.layout.width)))
+              }>
+              {label}
+            </AppText>
             <View style={tw`flex grow basis-0 flex-col gap-1`}>
               <View
                 style={tw`relative h-6 overflow-hidden rounded-full bg-gray-100 dark:bg-zinc-700`}
@@ -99,7 +89,8 @@ const PillBars = ({
                     tw`absolute inset-y-0 left-0 items-end justify-center rounded-full pr-2`,
                     { width: outerWidth, backgroundColor: colors.outer },
                     WIDTH_TRANSITION,
-                  ]}></Animated.View>
+                  ]}
+                />
                 <Animated.View
                   style={[
                     tw`absolute inset-y-0 left-0 items-end justify-center rounded-full pr-2`,
@@ -112,9 +103,17 @@ const PillBars = ({
                     {Math.round(innerValue)}
                   </AppText>
                 </Animated.View>
+                {index === starredIndex && (
+                  <AppIcon
+                    color={tw.color('amber-500')}
+                    icon="star"
+                    size={14}
+                    style={tw`absolute right-2 top-[5px]`}
+                  />
+                )}
               </View>
               {details?.length ? (
-                <View style={tw`flex flex-row flex-wrap gap-x-3 gap-y-0.5`}>
+                <View style={tw`flex flex-row flex-wrap gap-x-3 gap-y-0.5 px-3`}>
                   {details.map((detail) => (
                     <View key={detail.label} style={tw`flex flex-row items-center gap-1.5`}>
                       <View style={[tw`size-2 rounded-full`, { backgroundColor: detail.color }]} />

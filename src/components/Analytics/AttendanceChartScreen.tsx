@@ -1,3 +1,4 @@
+import AppNumberFlow from '../AppNumberFlow';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import Color from 'color';
 import dayjs from 'dayjs';
@@ -22,9 +23,8 @@ import tw, { useDeviceContext } from 'twrnc';
 import ActivityHeatmap from '@/components/Analytics/ActivityHeatmap';
 import { trendStyle } from '@/components/Analytics/AnalyticsCard';
 import AttendanceLineChart from '@/components/Analytics/AttendanceLineChart';
-import PillBars, { PillBar, barColors } from '@/components/Analytics/PillBars';
+import PillBars, { barColors, PillBar } from '@/components/Analytics/PillBars';
 import RangeScrubber from '@/components/Analytics/RangeScrubber';
-import { ContributionCard } from '@/components/Analytics/UsageCards';
 import {
   CHART_PRESETS,
   ChartPreset,
@@ -49,7 +49,7 @@ import LoadingSkeleton from '@/components/LoadingSkeleton';
 import ReanimatedText from '@/components/ReanimatedText';
 import { useAppPresence } from '@/context/presence';
 import { theme } from '@/helpers/colors';
-import { fractionAmount } from '@/helpers/currency';
+import { AMOUNT_FORMAT_OPTIONS, fractionAmount } from '@/helpers/currency';
 import { DATE_FORMAT } from '@/helpers/date';
 import { HapticFeedbackType, vibrate } from '@/helpers/haptics';
 import { formatNumber } from '@/helpers/numeric';
@@ -72,6 +72,13 @@ const SHEET_PRESET: Partial<Record<DateRangePreset, ChartPreset>> = {
 
 const isPreset = (value?: string): value is ChartPreset =>
   CHART_PRESETS.includes(value as ChartPreset);
+
+const CONTRIBUTION_TICKS = 40;
+const CONTRIBUTION_COLORS = {
+  tickets: theme.blueCrayola,
+  subscriptions: theme.meatBrown,
+  debt: tw.color('red-500') as string,
+};
 
 const PERCENT_FORMAT: Intl.NumberFormatOptions = { style: 'percent', maximumFractionDigits: 0 };
 const WEEKDAYS_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -444,6 +451,76 @@ const AttendanceChartScreen = () => {
     };
   }, [usage]);
 
+  const contribution = useMemo(() => {
+    if (usage && !(usage.contribution.amount > 0 || usage.attendanceCount > 0)) return null;
+    const receivedValue = usage?.receivedValue ?? 0;
+    const subscriptions = usage?.contribution.subscriptions ?? { count: 0, amount: 0 };
+    const tickets = usage?.contribution.tickets ?? { count: 0, amount: 0 };
+    const debt = usage?.contribution.debt ?? { count: 0, amount: 0 };
+    const amount = usage?.contribution.amount ?? 0;
+    const saved = receivedValue - amount - debt.amount;
+    const hasSavings = Math.round(saved) > 0;
+    const max = hasSavings ? receivedValue : amount + debt.amount;
+    const toTicks = (value: number) =>
+      max > 0 ? Math.round((value / max) * CONTRIBUTION_TICKS) : 0;
+    const contributionTicks = toTicks(amount);
+    const subscriptionsTicks = Math.min(toTicks(subscriptions.amount), contributionTicks);
+    const gray = tw.prefixMatch('dark')
+      ? (tw.color('zinc-500') as string)
+      : (tw.color('gray-400') as string);
+    const toColors = (segments: { ticks: number; color: string }[]) =>
+      segments.flatMap(({ ticks, color }) => Array<string>(ticks).fill(color));
+    return {
+      amount,
+      saved,
+      hasSavings,
+      rows: [
+        toColors([
+          { ticks: subscriptionsTicks, color: CONTRIBUTION_COLORS.subscriptions },
+          { ticks: contributionTicks - subscriptionsTicks, color: CONTRIBUTION_COLORS.tickets },
+          { ticks: toTicks(debt.amount), color: CONTRIBUTION_COLORS.debt },
+        ]),
+        ...(hasSavings ? [toColors([{ ticks: toTicks(receivedValue), color: gray }])] : []),
+      ],
+      legend: compact([
+        subscriptions.count > 0 && {
+          key: 'subscriptions',
+          color: CONTRIBUTION_COLORS.subscriptions,
+          label: t('analytics.usage.subscriptionsOrdered', {
+            count: subscriptions.count,
+            value: formatNumber(subscriptions.count),
+          }),
+          amount: subscriptions.amount,
+        },
+        tickets.count > 0 && {
+          key: 'tickets',
+          color: CONTRIBUTION_COLORS.tickets,
+          label: t('analytics.usage.ticketsConsumed', {
+            count: tickets.count,
+            value: formatNumber(tickets.count),
+          }),
+          amount: tickets.amount,
+        },
+        debt.count > 0 && {
+          key: 'debt',
+          color: CONTRIBUTION_COLORS.debt,
+          label: t('analytics.usage.ticketsOwed', {
+            count: debt.count,
+            value: formatNumber(debt.count),
+          }),
+          amount: debt.amount,
+        },
+
+        hasSavings && {
+          key: 'value',
+          color: gray,
+          label: t('analytics.usage.savings.ticketValue'),
+          amount: receivedValue,
+        },
+      ]),
+    };
+  }, [usage, t]);
+
   const breakdown = useMemo(() => {
     const months = attendance?.byMonth ?? [];
     const end = dayjs(window.to).add(1, 'day');
@@ -459,12 +536,8 @@ const AttendanceChartScreen = () => {
     const toLabel = (start: dayjs.Dayjs) => start.format('MMMM');
     const toBar = (group: dayjs.Dayjs[]): PillBar => {
       const keys = group.map((start) => start.format('YYYY-MM'));
-      const tickets = mean(
-        keys.map((key) => {
-          const month = contributionByMonth.get(key);
-          return (month?.tickets.count ?? 0) + (month?.debt?.count ?? 0);
-        }),
-      );
+      const tickets = mean(keys.map((key) => contributionByMonth.get(key)?.tickets.count ?? 0));
+      const debt = mean(keys.map((key) => contributionByMonth.get(key)?.debt?.count ?? 0));
       const subscriptionAttendance = mean(
         keys.map((key) => contributionByMonth.get(key)?.subscriptions.attendanceCount ?? 0),
       );
@@ -494,6 +567,13 @@ const AttendanceChartScreen = () => {
               value: formatNumber(tickets),
             }),
             color: theme.blueCrayola,
+          },
+          debt > 0 && {
+            label: t('analytics.usage.ticketsOwed', {
+              count: debt,
+              value: formatNumber(debt),
+            }),
+            color: CONTRIBUTION_COLORS.debt,
           },
         ]),
       };
@@ -608,36 +688,34 @@ const AttendanceChartScreen = () => {
             />
           </View>
 
-          {historyLength > windowLength && (
-            <View style={tw`relative mx-3 mt-6 flex flex-row items-center gap-3`}>
-              <BlurTargetView
-                ref={navigationBlurTarget}
-                style={tw`absolute inset-0 bg-gray-50 dark:bg-zinc-900`}
-              />
-              <AppIconButton
-                blurTarget={navigationBlurTarget}
-                disabled={window.from <= created}
-                icon="chevron-left"
-                onPress={() => commit(shiftWindow(-1))}
-              />
-              <View style={tw`grow basis-0`}>
-                <RangeScrubber
-                  cumulative={history.cumulative}
-                  length={windowLength}
-                  offset={offset}
-                  total={historyLength}
-                  onCommit={onScrubEnd}
-                  onDragStart={() => setDragging(true)}
-                />
-              </View>
-              <AppIconButton
-                blurTarget={navigationBlurTarget}
-                disabled={window.to >= today}
-                icon="chevron-right"
-                onPress={() => commit(shiftWindow(1))}
+          <View style={tw`relative mx-3 mt-6 flex flex-row items-center gap-3`}>
+            <BlurTargetView
+              ref={navigationBlurTarget}
+              style={tw`absolute inset-0 bg-gray-50 dark:bg-zinc-900`}
+            />
+            <AppIconButton
+              blurTarget={navigationBlurTarget}
+              disabled={window.from <= created}
+              icon="chevron-left"
+              onPress={() => commit(shiftWindow(-1))}
+            />
+            <View style={tw`grow basis-0`}>
+              <RangeScrubber
+                cumulative={history.cumulative}
+                length={windowLength}
+                offset={offset}
+                total={historyLength}
+                onCommit={onScrubEnd}
+                onDragStart={() => setDragging(true)}
               />
             </View>
-          )}
+            <AppIconButton
+              blurTarget={navigationBlurTarget}
+              disabled={window.to >= today}
+              icon="chevron-right"
+              onPress={() => commit(shiftWindow(1))}
+            />
+          </View>
 
           <View style={tw`mt-6 flex flex-col gap-2`}>
             <SectionTitle
@@ -731,7 +809,7 @@ const AttendanceChartScreen = () => {
 
           <View style={tw`mt-6 flex flex-row gap-4`}>
             <View
-              style={tw`relative flex grow basis-0 flex-col items-start gap-1 rounded-3xl bg-white p-4 dark:bg-zinc-800`}>
+              style={tw`relative flex grow basis-0 flex-col items-start gap-1 rounded-3xl bg-gray-200 py-4 pl-4 dark:bg-neutral-800/80`}>
               <AppIcon
                 color={tw.prefixMatch('dark') ? tw.color('stone-400') : tw.color('gray-700')}
                 icon="calendar-month"
@@ -753,7 +831,7 @@ const AttendanceChartScreen = () => {
                       color={theme.meatBrown}
                       duration={1000}
                       easing={Easing.inOut(Easing.ease)}
-                      labelStyle={tw`text-xs font-medium text-slate-900 dark:text-gray-200`}
+                      labelStyle={tw`text-xs font-normal text-slate-500 dark:text-neutral-400`}
                       max={100}
                       progress={Math.round(summary.subscriptionShare * 100)}
                       rotation={'-90deg'}
@@ -764,7 +842,7 @@ const AttendanceChartScreen = () => {
                 )}
               <AppText
                 numberOfLines={1}
-                style={tw`text-base font-normal text-slate-500 dark:text-neutral-400`}>
+                style={tw`grow text-base font-normal text-slate-500 dark:text-neutral-500`}>
                 {t('analytics.usage.subscriptionsCount', {
                   count: summary.subscriptionsCount ?? 0,
                 })}
@@ -777,7 +855,7 @@ const AttendanceChartScreen = () => {
                     <AppText
                       key="emphasis"
                       numberOfLines={1}
-                      style={tw`text-2xl font-normal text-slate-900 dark:text-gray-200`}
+                      style={tw`text-2xl font-semibold text-slate-900 dark:text-gray-200`}
                     />,
                   ]}
                   defaults={t('analytics.chart.values.days', {
@@ -786,12 +864,12 @@ const AttendanceChartScreen = () => {
                   })}
                   numberOfLines={1}
                   parent={AppText}
-                  style={tw`text-sm font-normal text-slate-500 dark:text-neutral-500`}
+                  style={tw`text-base font-normal text-slate-500 dark:text-neutral-500`}
                 />
               )}
             </View>
             <View
-              style={tw`relative flex grow basis-0 flex-col items-start gap-1 rounded-3xl bg-white p-4 dark:bg-zinc-800`}>
+              style={tw`relative flex grow basis-0 flex-col items-start gap-1 rounded-3xl bg-gray-200 py-4 pl-4 dark:bg-neutral-800/80`}>
               <AppIcon
                 color={tw.prefixMatch('dark') ? tw.color('stone-400') : tw.color('gray-700')}
                 icon="ticket"
@@ -812,7 +890,7 @@ const AttendanceChartScreen = () => {
                     color={theme.blueCrayola}
                     duration={1000}
                     easing={Easing.inOut(Easing.ease)}
-                    labelStyle={tw`text-xs font-medium text-slate-900 dark:text-gray-200`}
+                    labelStyle={tw`text-xs font-normal text-slate-500 dark:text-neutral-400`}
                     max={100}
                     progress={Math.round(summary.ticketShare * 100)}
                     rotation={'-90deg'}
@@ -823,7 +901,7 @@ const AttendanceChartScreen = () => {
               )}
               <AppText
                 numberOfLines={1}
-                style={tw`text-base font-normal text-slate-500 dark:text-neutral-400`}>
+                style={tw`text-base font-normal text-slate-500 dark:text-neutral-500`}>
                 {t('analytics.usage.ticketsOrdered', { count: summary.ticketsCount ?? 0 })}
               </AppText>
               {isSummaryLoading ? (
@@ -834,7 +912,7 @@ const AttendanceChartScreen = () => {
                     <AppText
                       key="emphasis"
                       numberOfLines={1}
-                      style={tw`text-2xl font-normal text-slate-900 dark:text-gray-200`}
+                      style={tw`text-2xl font-semibold text-slate-900 dark:text-gray-200`}
                     />,
                   ]}
                   defaults={t('analytics.chart.values.consumed', {
@@ -843,21 +921,98 @@ const AttendanceChartScreen = () => {
                   })}
                   numberOfLines={1}
                   parent={AppText}
-                  style={tw`text-sm font-normal text-slate-500 dark:text-neutral-500`}
+                  style={tw`text-base font-normal text-slate-500 dark:text-neutral-500`}
                 />
               )}
             </View>
           </View>
 
-          <ContributionCard analytics={usage} style={tw`mt-4`} />
+          {contribution && (
+            <View
+              style={tw`mt-4 flex flex-col gap-5 rounded-3xl bg-gray-200 p-4 dark:bg-neutral-800/80`}>
+              <View style={tw`flex flex-row gap-4`}>
+                <View style={tw`flex grow basis-0 flex-col`}>
+                  <AppIcon
+                    color={tw.prefixMatch('dark') ? tw.color('stone-400') : tw.color('gray-700')}
+                    icon="hand-coin-outline"
+                    size={32}
+                  />
+                  <AppText style={tw`text-base text-slate-500 dark:text-neutral-400`}>
+                    {t('analytics.usage.title')}
+                  </AppText>
+                  <View style={tw`self-start overflow-hidden`}>
+                    <AppNumberFlow
+                      format={AMOUNT_FORMAT_OPTIONS}
+                      locales={[i18n.language]}
+                      style={tw`text-3xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}
+                      value={contribution.amount}
+                    />
+                  </View>
+                </View>
+                {contribution.hasSavings && (
+                  <View style={tw`flex grow basis-0 flex-col pl-4`}>
+                    <AppIcon
+                      color={tw.prefixMatch('dark') ? tw.color('stone-400') : tw.color('gray-700')}
+                      icon="piggy-bank-outline"
+                      size={32}
+                    />
+                    <AppText style={tw`text-base text-slate-500 dark:text-neutral-400`}>
+                      {t('analytics.usage.savings.saved')}
+                    </AppText>
+                    <AppNumberFlow
+                      format={AMOUNT_FORMAT_OPTIONS}
+                      locales={[i18n.language]}
+                      style={tw`text-3xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}
+                      value={contribution.saved}
+                    />
+                  </View>
+                )}
+              </View>
+              <View style={tw`flex flex-col gap-3`}>
+                {contribution.rows.map((colors, row) => (
+                  <View key={`row-${row}`} style={tw`flex flex-row justify-between`}>
+                    {Array.from({ length: CONTRIBUTION_TICKS }, (_, index) => (
+                      <View
+                        key={`tick-${index}`}
+                        style={[
+                          tw`h-7 w-[3px] rounded-full`,
+                          {
+                            backgroundColor:
+                              colors[index] ??
+                              (tw.prefixMatch('dark')
+                                ? tw.color('zinc-700')
+                                : tw.color('gray-200')),
+                          },
+                        ]}
+                      />
+                    ))}
+                  </View>
+                ))}
+              </View>
+              <View style={tw`flex flex-col gap-y-1`}>
+                {contribution.legend.map(({ key, color, label, amount }) => (
+                  <View key={key} style={tw`flex flex-row items-center gap-1.5`}>
+                    <View style={[tw`size-2.5 rounded-full`, { backgroundColor: color }]} />
+                    <AppText style={tw`text-base font-normal text-slate-500 dark:text-neutral-400`}>
+                      {label}
+                    </AppText>
+                    <AppText
+                      style={tw`ml-auto text-base font-medium text-slate-900 dark:text-gray-200`}>
+                      {fractionAmount(amount, undefined, i18n.language)}
+                    </AppText>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
           {summary.costPerDay !== null &&
             !!summary.ticketPrice &&
             Math.round(summary.costPerDayDelta * 100) !== 0 && (
               <View
-                style={tw`relative mt-4 flex flex-col items-start gap-1 rounded-3xl bg-white p-5 dark:bg-zinc-800`}>
+                style={tw`relative mt-4 flex flex-col items-start gap-1 rounded-3xl bg-gray-200 p-4 dark:bg-neutral-800/80`}>
                 <AppIcon
                   color={tw.prefixMatch('dark') ? tw.color('stone-400') : tw.color('gray-700')}
-                  icon="piggy-bank-outline"
+                  icon="cash-clock"
                   size={32}
                 />
                 <AppText
@@ -868,7 +1023,7 @@ const AttendanceChartScreen = () => {
                 <View style={tw`flex w-full flex-row items-baseline gap-2`}>
                   <AppText
                     numberOfLines={1}
-                    style={tw`text-4xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}>
+                    style={tw`text-3xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}>
                     {fractionAmount(summary.costPerDay, undefined, i18n.language)}
                   </AppText>
                   <AppText
@@ -909,7 +1064,8 @@ const AttendanceChartScreen = () => {
                   loading={isFetchingAttendance || isFetchingUsage}
                 />
               </SectionTitle>
-              <View style={tw`relative overflow-hidden rounded-3xl bg-white p-5 dark:bg-zinc-800`}>
+              <View
+                style={tw`relative overflow-hidden rounded-3xl bg-gray-200 p-4 dark:bg-neutral-800/80`}>
                 {(isFetchingAttendance || isFetchingUsage) && (
                   <LoadingProgressBar style={tw`absolute inset-x-0 top-0`} />
                 )}
