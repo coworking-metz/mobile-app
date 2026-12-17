@@ -26,21 +26,24 @@
     },
     "previousPeriod": "la période précédente",
     "previously": "précédemment",
+    "suffixes": {
+      "weekdayDays": " j."
+    },
     "summary": "Résumé",
     "title": "Présence",
     "units": {
-      "days_one": "journée",
-      "days_other": "journées"
+      "days_one": " journée",
+      "days_other": " journées"
     },
     "values": {
-      "consumed_one": "<0>{{value}}</0> consommé",
-      "consumed_other": "<0>{{value}}</0> consommés",
-      "days_one": "<0>{{value}}</0> journée",
-      "days_other": "<0>{{value}}</0> journées",
+      "consumed_one": "<0>{{count}}</0> consommé",
+      "consumed_other": "<0>{{count}}</0> consommés",
+      "days_one": "<0>{{count}}</0> journée",
+      "days_other": "<0>{{count}}</0> journées",
       "visits_one": "{{count}} venue",
       "visits_other": "{{count}} venues",
       "visits_zero": "Aucune",
-      "weekdayDays": "{{value}} j."
+      "weekdayDays": "{{count}} j."
     },
     "weeklyAverage": "Moyenne par semaine"
   },
@@ -73,13 +76,19 @@
     "subscriptionsCount_other": "{{count}} abonnements",
     "subscriptionsOrdered_one": "{{count}} abonnement commandé",
     "subscriptionsOrdered_other": "{{count}} abonnements commandés",
+    "suffixes": {
+      "subscriptions_one": " abonnement",
+      "subscriptions_other": " abonnements",
+      "ticketsOrdered_one": " ticket commandé",
+      "ticketsOrdered_other": " tickets commandés"
+    },
     "ticketPrice": "au lieu de {{amount}} le ticket",
+    "ticketsConsumed_one": "{{value}} ticket consommé",
+    "ticketsConsumed_other": "{{value}} tickets consommés",
     "ticketsOrdered_one": "{{count}} ticket commandé",
     "ticketsOrdered_other": "{{count}} tickets commandés",
     "ticketsOwed_one": "{{value}} ticket redevable",
     "ticketsOwed_other": "{{value}} tickets redevables",
-    "ticketsConsumed_one": "{{value}} ticket consommé",
-    "ticketsConsumed_other": "{{value}} tickets consommés",
     "title": "Contribution"
   }
 }

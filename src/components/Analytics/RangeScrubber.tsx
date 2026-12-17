@@ -119,8 +119,9 @@ const RangeScrubber = ({
               effect="clear"
               radius={isLiquidGlassSupported ? 20 : 90}
               style={[
-                tw`flex size-full flex-row items-center justify-between overflow-hidden rounded-full px-2`,
-                !isLiquidGlassSupported && tw`border-[0.5px] border-gray-300 dark:border-gray-700`,
+                tw`flex size-full flex-row items-center justify-between rounded-full px-2`,
+                !isLiquidGlassSupported &&
+                  tw`overflow-hidden border-[0.5px] border-gray-300 dark:border-gray-700`,
               ]}>
               <Grip />
               <Grip />
