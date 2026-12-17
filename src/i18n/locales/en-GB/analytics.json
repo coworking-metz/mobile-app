@@ -1,0 +1,94 @@
+{
+  "attendance": {
+    "byDay": "Attendance per day",
+    "byMonth": "Monthly",
+    "byMonthAverage": "Average per month",
+    "byWeek": "Attendance per week",
+    "byWeekday": "Days of the week",
+    "empty": "No attendance over this period.",
+    "monthSubscriptionDays_one": "{{value}} subscription day",
+    "monthSubscriptionDays_other": "{{value}} subscription days",
+    "monthTickets_one": "{{value}} ticket",
+    "monthTickets_other": "{{value}} tickets",
+    "monthVisits_one": "{{value}} visit",
+    "monthVisits_other": "{{value}} visits",
+    "weekShort": "W{{week}}"
+  },
+  "chart": {
+    "attendance": "Attendance",
+    "favoriteWeekday": "Favourite day",
+    "otherWeekdays": "Others",
+    "presets": {
+      "1M": "1M",
+      "1Y": "1Y",
+      "3M": "3M",
+      "6M": "6M"
+    },
+    "previousPeriod": "previous period",
+    "previously": "previously",
+    "suffixes": {
+      "weekdayDays": "d"
+    },
+    "summary": "Summary",
+    "title": "Attendance",
+    "units": {
+      "days_one": " day",
+      "days_other": " days"
+    },
+    "values": {
+      "consumed_one": "<0>{{count}}</0> used",
+      "consumed_other": "<0>{{count}}</0> used",
+      "days_one": "<0>{{count}}</0> day",
+      "days_other": "<0>{{count}}</0> days",
+      "visits_one": "{{count}} visit",
+      "visits_other": "{{count}} visits",
+      "visits_zero": "None",
+      "weekdayDays": "{{count}}d"
+    },
+    "weeklyAverage": "Weekly average"
+  },
+  "delta": {
+    "comparedTo": "vs {{period}}",
+    "previousWeek": "previous week",
+    "same": "Same as {{period}}"
+  },
+  "description": "Your attendance and contribution",
+  "home": {
+    "days_one": "<0>{{value}}</0> day",
+    "days_other": "<0>{{value}}</0> days",
+    "label": "Attendance\nover 6 months",
+    "none": "None"
+  },
+  "onFetch": {
+    "fail": "Unable to fetch your statistics"
+  },
+  "title": "Analytics",
+  "usage": {
+    "costPerDay": "Daily cost",
+    "savings": {
+      "saved": "Saved",
+      "ticketValue": "Tickets equivalent"
+    },
+    "split": "Tickets and subscriptions",
+    "subscriptionDays_one": "{{count}} day",
+    "subscriptionDays_other": "{{count}} days",
+    "subscriptionsCount_one": "{{count}} subscription",
+    "subscriptionsCount_other": "{{count}} subscriptions",
+    "subscriptionsOrdered_one": "{{count}} subscription ordered",
+    "subscriptionsOrdered_other": "{{count}} subscriptions ordered",
+    "suffixes": {
+      "subscriptions_one": " subscription",
+      "subscriptions_other": " subscriptions",
+      "ticketsOrdered_one": " ticket ordered",
+      "ticketsOrdered_other": " tickets ordered"
+    },
+    "ticketPrice": "instead of {{amount}} per ticket",
+    "ticketsConsumed_one": "{{value}} ticket used",
+    "ticketsConsumed_other": "{{value}} tickets used",
+    "ticketsOrdered_one": "{{count}} ticket ordered",
+    "ticketsOrdered_other": "{{count}} tickets ordered",
+    "ticketsOwed_one": "{{value}} ticket owed",
+    "ticketsOwed_other": "{{value}} tickets owed",
+    "title": "Contribution"
+  }
+}

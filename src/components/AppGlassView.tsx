@@ -9,6 +9,7 @@ const AppGlassView = ({
   radius = 5,
   style,
   interactive = false,
+  effect,
   tintColor,
   colorScheme,
   blurTarget,
@@ -16,6 +17,7 @@ const AppGlassView = ({
   children: React.ReactNode;
   radius?: number;
   interactive?: boolean;
+  effect?: 'clear' | 'regular';
   tintColor?: ColorValue;
   style?: StyleProp<ViewStyle>;
   colorScheme?: 'light' | 'dark';
@@ -25,6 +27,7 @@ const AppGlassView = ({
     return (
       <LiquidGlassView
         colorScheme={colorScheme}
+        effect={effect}
         interactive={interactive}
         style={style}
         tintColor={tintColor}>

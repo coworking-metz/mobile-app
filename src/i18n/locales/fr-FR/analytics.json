@@ -1,0 +1,94 @@
+{
+  "attendance": {
+    "byDay": "Présence par jour",
+    "byMonth": "Mensuelle",
+    "byMonthAverage": "Moyenne par mois",
+    "byWeek": "Présence par semaine",
+    "byWeekday": "Jours de la semaine",
+    "empty": "Aucune présence sur cette période.",
+    "monthSubscriptionDays_one": "{{value}} jour d'abonnement",
+    "monthSubscriptionDays_other": "{{value}} jours d'abonnement",
+    "monthTickets_one": "{{value}} ticket",
+    "monthTickets_other": "{{value}} tickets",
+    "monthVisits_one": "{{value}} venue",
+    "monthVisits_other": "{{value}} venues",
+    "weekShort": "S{{week}}"
+  },
+  "chart": {
+    "attendance": "Présence",
+    "favoriteWeekday": "Jour favori",
+    "otherWeekdays": "Autres",
+    "presets": {
+      "1M": "1M",
+      "1Y": "1A",
+      "3M": "3M",
+      "6M": "6M"
+    },
+    "previousPeriod": "la période précédente",
+    "previously": "précédemment",
+    "suffixes": {
+      "weekdayDays": " j."
+    },
+    "summary": "Résumé",
+    "title": "Présence",
+    "units": {
+      "days_one": " journée",
+      "days_other": " journées"
+    },
+    "values": {
+      "consumed_one": "<0>{{count}}</0> consommé",
+      "consumed_other": "<0>{{count}}</0> consommés",
+      "days_one": "<0>{{count}}</0> journée",
+      "days_other": "<0>{{count}}</0> journées",
+      "visits_one": "{{count}} venue",
+      "visits_other": "{{count}} venues",
+      "visits_zero": "Aucune",
+      "weekdayDays": "{{count}} j."
+    },
+    "weeklyAverage": "Moyenne par semaine"
+  },
+  "delta": {
+    "comparedTo": "vs {{period}}",
+    "previousWeek": "la semaine précédente",
+    "same": "Comme en {{period}}"
+  },
+  "description": "Votre présence et votre contribution",
+  "home": {
+    "days_one": "<0>{{value}}</0> jour",
+    "days_other": "<0>{{value}}</0> jours",
+    "label": "Présence sur\n6 mois",
+    "none": "Aucune"
+  },
+  "onFetch": {
+    "fail": "Impossible de récupérer vos statistiques"
+  },
+  "title": "Statistiques",
+  "usage": {
+    "costPerDay": "Coût journalier",
+    "savings": {
+      "saved": "Économisé",
+      "ticketValue": "Équivalent tickets"
+    },
+    "split": "Tickets et abonnements",
+    "subscriptionDays_one": "{{count}} jour",
+    "subscriptionDays_other": "{{count}} jours",
+    "subscriptionsCount_one": "{{count}} abonnement",
+    "subscriptionsCount_other": "{{count}} abonnements",
+    "subscriptionsOrdered_one": "{{count}} abonnement commandé",
+    "subscriptionsOrdered_other": "{{count}} abonnements commandés",
+    "suffixes": {
+      "subscriptions_one": " abonnement",
+      "subscriptions_other": " abonnements",
+      "ticketsOrdered_one": " ticket commandé",
+      "ticketsOrdered_other": " tickets commandés"
+    },
+    "ticketPrice": "au lieu de {{amount}} le ticket",
+    "ticketsConsumed_one": "{{value}} ticket consommé",
+    "ticketsConsumed_other": "{{value}} tickets consommés",
+    "ticketsOrdered_one": "{{count}} ticket commandé",
+    "ticketsOrdered_other": "{{count}} tickets commandés",
+    "ticketsOwed_one": "{{value}} ticket redevable",
+    "ticketsOwed_other": "{{value}} tickets redevables",
+    "title": "Contribution"
+  }
+}

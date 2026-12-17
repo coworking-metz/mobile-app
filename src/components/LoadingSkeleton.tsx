@@ -8,7 +8,7 @@ const LoadingSkeleton = ({
 }: Omit<ComponentProps<typeof Skeleton>, 'Gradient'>) => {
   return (
     <Skeleton
-      backgroundColor={tw.prefixMatch('dark') ? tw.color('zinc-900') : tw.color('gray-300')}
+      backgroundColor={tw.prefixMatch('dark') ? tw.color('zinc-800') : tw.color('gray-300')}
       colorMode={tw.prefixMatch('dark') ? 'dark' : 'light'}
       {...otherProps}>
       {children}

@@ -273,7 +273,7 @@ const SubscriptionItem = ({
               />,
             ]}
             defaults={t('home.profile.subscription.attendance.count', {
-              count: subscription.attendanceCount,
+              count: subscription.visits,
             })}
             numberOfLines={1}
             parent={AppText}
@@ -298,7 +298,7 @@ const SubscriptionItem = ({
               />,
             ]}
             defaults={t('home.profile.subscription.activity.count', {
-              count: subscription.activityCount,
+              count: subscription.attendance,
             })}
             numberOfLines={1}
             parent={AppText}

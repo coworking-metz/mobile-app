@@ -1,9 +1,10 @@
 import dayjs from 'dayjs';
 import { Link, useRouter } from 'expo-router';
+import { openAuthSessionAsync, WebBrowserRedirectResult } from 'expo-web-browser';
 import { includes } from 'lodash';
-import React, { forwardRef, ForwardRefRenderFunction } from 'react';
+import { forwardRef, ForwardRefRenderFunction, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 import Animated, { BounceIn, BounceOut } from 'react-native-reanimated';
 import tw from 'twrnc';
 import AppBottomSheet, {
@@ -22,7 +23,10 @@ import {
   LAST_SEEN_DELAY_UNTIL_LEAVING_IN_MIN,
 } from '@/services/api/members';
 import { MANAGER_BASE_URL } from '@/services/environment';
+import { HTTP } from '@/services/http';
 import useAuthStore from '@/stores/auth';
+import useNoticeStore from '@/stores/notice';
+import useSettingsStore from '@/stores/settings';
 
 const MemberBottomSheet: ForwardRefRenderFunction<
   AppBottomSheetRef,
@@ -30,7 +34,38 @@ const MemberBottomSheet: ForwardRefRenderFunction<
 > = ({ member, since, style, onClose }, forwardedRef) => {
   const { t } = useTranslation();
   const authStore = useAuthStore();
+  const settingsStore = useSettingsStore();
+  const noticeStore = useNoticeStore();
   const router = useRouter();
+  const [isImpersonating, setImpersonating] = useState(false);
+
+  const canImpersonate = useMemo(() => {
+    return !!member?._id && includes(authStore.user?.roles, 'admin');
+  }, [authStore.user?.roles, member?._id]);
+
+  const onImpersonate = async (memberId: string) => {
+    setImpersonating(true);
+    try {
+      const accessToken = await authStore.getOrRefreshAccessToken();
+      const impersonateUri = HTTP.getUri({
+        ...(settingsStore.apiBaseUrl && { baseURL: settingsStore.apiBaseUrl }),
+        url: `/api/auth/impersonate/${memberId}`,
+        params: { accessToken, refreshToken: useAuthStore.getState().refreshToken },
+      });
+      if (Platform.OS === 'ios') {
+        const result = await openAuthSessionAsync(impersonateUri);
+        if (result.type === 'success') {
+          await Linking.openURL((result as WebBrowserRedirectResult).url);
+        }
+      } else {
+        await Linking.openURL(impersonateUri);
+      }
+    } catch (error) {
+      noticeStore.addError(error as Error, { title: t('errors.default.message') });
+    } finally {
+      setImpersonating(false);
+    }
+  };
 
   return (
     <AppBottomSheet ref={forwardedRef} style={[tw`py-6`, style]} onClose={onClose}>
@@ -188,6 +223,7 @@ const MemberBottomSheet: ForwardRefRenderFunction<
               </View>
             }
             style={tw`mx-3 px-3`}
+            withBottomDivider={canImpersonate}
             onPress={() =>
               member?.location
                 ? router.push({ pathname: '/on-premise', params: { location: member.location } })
@@ -204,6 +240,17 @@ const MemberBottomSheet: ForwardRefRenderFunction<
               </AppText>
             )}
           </ServiceRow>
+
+          {canImpersonate && (
+            <ServiceRow
+              label={t('members.profile.impersonate')}
+              loading={isImpersonating}
+              prefixIcon="drama-masks"
+              style={tw`mx-3 px-3`}
+              suffixIcon="open-in-new"
+              onPress={() => onImpersonate(member._id as string)}
+            />
+          )}
 
           {!member?._id && (
             <View style={tw`mx-6 my-3 flex flex-row items-start gap-3`}>

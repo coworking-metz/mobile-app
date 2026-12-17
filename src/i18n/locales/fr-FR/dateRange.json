@@ -1,0 +1,18 @@
+{
+  "duration_one": "{{count}} jour",
+  "duration_other": "{{count}} jours",
+  "durationMonths_one": "{{count}} mois",
+  "durationMonths_other": "{{count}} mois",
+  "durationYears_one": "{{count}} an",
+  "durationYears_other": "{{count}} ans",
+  "from": "Début",
+  "presets": {
+    "fullHistory": "Historique complet",
+    "last3Months": "Les 3 derniers mois",
+    "last6Months": "Les 6 derniers mois",
+    "thisMonth": "Ce mois-ci",
+    "thisYear": "Cette année"
+  },
+  "title": "Période",
+  "to": "Fin"
+}
