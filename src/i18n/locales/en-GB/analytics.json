@@ -26,21 +26,24 @@
     },
     "previousPeriod": "previous period",
     "previously": "previously",
+    "suffixes": {
+      "weekdayDays": "d"
+    },
     "summary": "Summary",
     "title": "Attendance",
     "units": {
-      "days_one": "day",
-      "days_other": "days"
+      "days_one": " day",
+      "days_other": " days"
     },
     "values": {
-      "consumed_one": "<0>{{value}}</0> used",
-      "consumed_other": "<0>{{value}}</0> used",
-      "days_one": "<0>{{value}}</0> day",
-      "days_other": "<0>{{value}}</0> days",
+      "consumed_one": "<0>{{count}}</0> used",
+      "consumed_other": "<0>{{count}}</0> used",
+      "days_one": "<0>{{count}}</0> day",
+      "days_other": "<0>{{count}}</0> days",
       "visits_one": "{{count}} visit",
       "visits_other": "{{count}} visits",
       "visits_zero": "None",
-      "weekdayDays": "{{value}}d"
+      "weekdayDays": "{{count}}d"
     },
     "weeklyAverage": "Weekly average"
   },
@@ -73,6 +76,12 @@
     "subscriptionsCount_other": "{{count}} subscriptions",
     "subscriptionsOrdered_one": "{{count}} subscription ordered",
     "subscriptionsOrdered_other": "{{count}} subscriptions ordered",
+    "suffixes": {
+      "subscriptions_one": " subscription",
+      "subscriptions_other": " subscriptions",
+      "ticketsOrdered_one": " ticket ordered",
+      "ticketsOrdered_other": " tickets ordered"
+    },
     "ticketPrice": "instead of {{amount}} per ticket",
     "ticketsConsumed_one": "{{value}} ticket used",
     "ticketsConsumed_other": "{{value}} tickets used",

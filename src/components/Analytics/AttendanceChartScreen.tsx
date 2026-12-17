@@ -1,16 +1,29 @@
-import AppNumberFlow from '../AppNumberFlow';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { mdiTrendingDown, mdiTrendingNeutral, mdiTrendingUp } from '@mdi/js';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import Color from 'color';
 import dayjs from 'dayjs';
 import { BlurTargetView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { capitalize, compact, groupBy, isNil, maxBy, mean, range, sortBy, sumBy } from 'lodash';
+import {
+  capitalize,
+  compact,
+  groupBy,
+  isNil,
+  maxBy,
+  mean,
+  range,
+  round,
+  sortBy,
+  sumBy,
+} from 'lodash';
+import { MorphIcon } from 'morphicons/react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { View, type ViewInstance } from 'react-native';
 import AnimatedProgressWheel from 'react-native-progress-wheel';
-import {
+import Animated, {
+  CSSTransitionProperties,
   Easing,
   SharedValue,
   useAnimatedReaction,
@@ -21,7 +34,6 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 import tw, { useDeviceContext } from 'twrnc';
 import ActivityHeatmap from '@/components/Analytics/ActivityHeatmap';
-import { trendStyle } from '@/components/Analytics/AnalyticsCard';
 import AttendanceLineChart from '@/components/Analytics/AttendanceLineChart';
 import PillBars, { barColors, PillBar } from '@/components/Analytics/PillBars';
 import RangeScrubber from '@/components/Analytics/RangeScrubber';
@@ -37,6 +49,7 @@ import {
 } from '@/components/Analytics/period';
 import AppIcon from '@/components/AppIcon';
 import AppIconButton from '@/components/AppIconButton';
+import AppNumberFlow from '@/components/AppNumberFlow';
 import AppText from '@/components/AppText';
 import DateRangeBottomSheet, { DateRangePreset } from '@/components/DateRangeBottomSheet';
 import Divider from '@/components/Divider';
@@ -48,6 +61,7 @@ import LoadingProgressBar from '@/components/LoadingProgressBar';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
 import ReanimatedText from '@/components/ReanimatedText';
 import { useAppPresence } from '@/context/presence';
+import { trendStyle } from '@/helpers/analytics';
 import { theme } from '@/helpers/colors';
 import { AMOUNT_FORMAT_OPTIONS, fractionAmount } from '@/helpers/currency';
 import { DATE_FORMAT } from '@/helpers/date';
@@ -81,6 +95,11 @@ const CONTRIBUTION_COLORS = {
 };
 
 const PERCENT_FORMAT: Intl.NumberFormatOptions = { style: 'percent', maximumFractionDigits: 0 };
+const FLEX_TRANSITION: CSSTransitionProperties = {
+  transitionProperty: 'flexGrow',
+  transitionDuration: 400,
+  transitionTimingFunction: 'ease-out',
+};
 const WEEKDAYS_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 const WEEKDAY_SHADES = WEEKDAYS_ORDER.map((_, index) => {
@@ -94,9 +113,11 @@ const WEEKDAY_SHADES = WEEKDAYS_ORDER.map((_, index) => {
 const WeekdaysBar = ({
   byWeekday,
   total,
+  loading,
 }: {
   byWeekday: { weekday: number; attendanceCount: number }[];
   total: number;
+  loading: boolean;
 }) => {
   const { t, i18n } = useTranslation();
   if (!total) return null;
@@ -131,27 +152,32 @@ const WeekdaysBar = ({
     <View style={tw`flex flex-col gap-1.5`}>
       <View style={tw`flex h-7 flex-row gap-0.5 overflow-hidden rounded-full`}>
         {segments.map(({ key, attendance, color }) => (
-          <View
+          <Animated.View
             key={key}
             style={[
-              tw`items-center justify-center`,
+              tw`items-center justify-center overflow-hidden`,
               { flexGrow: attendance / shown, flexBasis: 0, backgroundColor: color },
+              FLEX_TRANSITION,
             ]}>
-            <AppText
-              adjustsFontSizeToFit
-              minimumFontScale={0.6}
-              numberOfLines={1}
-              style={tw`px-0.5 text-xs font-semibold text-white`}>
-              {(attendance / total).toLocaleString(i18n.language, PERCENT_FORMAT)}
-            </AppText>
-          </View>
+            <AppNumberFlow
+              format={PERCENT_FORMAT}
+              loading={loading}
+              locales={[i18n.language]}
+              style={tw`text-xs font-semibold text-white`}
+              value={attendance / total}
+            />
+          </Animated.View>
         ))}
       </View>
       <View style={tw`flex flex-row gap-0.5`}>
         {segments.map(({ key, label, attendance }) => (
-          <View
+          <Animated.View
             key={key}
-            style={[tw`items-center`, { flexGrow: attendance / shown, flexBasis: 0 }]}>
+            style={[
+              tw`items-center`,
+              { flexGrow: attendance / shown, flexBasis: 0 },
+              FLEX_TRANSITION,
+            ]}>
             {key === 'others' ? (
               <View style={tw`relative h-5 self-stretch`}>
                 <View style={tw`absolute -inset-x-12 inset-y-0 items-center`}>
@@ -174,12 +200,14 @@ const WeekdaysBar = ({
                 </AppText>
               </View>
             )}
-            <AppText
-              numberOfLines={1}
-              style={tw`text-center text-xs text-slate-400 dark:text-neutral-500`}>
-              {t('analytics.chart.values.weekdayDays', { value: formatNumber(attendance) })}
-            </AppText>
-          </View>
+            <AppNumberFlow
+              loading={loading}
+              locales={[i18n.language]}
+              style={tw`text-xs text-slate-400 dark:text-neutral-500`}
+              suffix={t('analytics.chart.suffixes.weekdayDays')}
+              value={attendance}
+            />
+          </Animated.View>
         ))}
       </View>
     </View>
@@ -206,9 +234,7 @@ const WindowHeader = ({
 }) => {
   const { t, i18n } = useTranslation();
   const decimalSeparator = (1.5).toLocaleString(i18n.language).charAt(1);
-  const dayOne = t('analytics.chart.units.days', { count: 1 });
-  const dayOther = t('analytics.chart.units.days', { count: 2 });
-  const isFrench = i18n.language.startsWith('fr');
+  const [displayedTotal, setDisplayedTotal] = useState(0);
   const [trend, setTrend] = useState(0);
   const [hasPrevious, setHasPrevious] = useState(false);
   const previously = t('analytics.chart.previously');
@@ -221,20 +247,20 @@ const WindowHeader = ({
     const previous = trailingTotalAt(cumulative, start - length + day, length);
     return { total, previous, delta: Math.round((total - previous) * 10) / 10 };
   });
-  const unitOf = (value: number) => {
-    'worklet';
-    return ` ${(isFrench ? value < 2 : value === 1) ? dayOne : dayOther}`;
-  };
   const totalText = useDerivedValue(() => formatDays(totals.value.total, decimalSeparator));
-  const unitText = useDerivedValue(() => unitOf(totals.value.total));
   const previousText = useDerivedValue(
     () => `${formatDays(totals.value.previous, decimalSeparator)} ${previously}`,
   );
   const deltaText = useDerivedValue(() => {
     const { delta } = totals.value;
-    if (!delta) return '=';
-    return `${delta > 0 ? '▲' : '▼'} ${formatDays(Math.abs(delta), decimalSeparator)}`;
+    return delta ? `${delta > 0 ? '+' : '−'}${formatDays(Math.abs(delta), decimalSeparator)}` : '';
   });
+  useAnimatedReaction(
+    () => Math.round(totals.value.total * 10) / 10,
+    (value, previousValue) => {
+      if (value !== previousValue) scheduleOnRN(setDisplayedTotal, value);
+    },
+  );
   useAnimatedReaction(
     () => totals.value.previous > 0,
     (has, hadPrevious) => {
@@ -264,10 +290,9 @@ const WindowHeader = ({
           style={tw`text-4xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}
           text={totalText}
         />
-        <ReanimatedText
-          style={tw`text-xl font-medium text-slate-500 dark:text-neutral-400`}
-          text={unitText}
-        />
+        <AppText style={tw`ml-1.5 text-xl font-medium text-slate-500 dark:text-neutral-400`}>
+          {t('analytics.chart.units.days', { count: displayedTotal })}
+        </AppText>
         {hasPrevious && (
           <ReanimatedText
             style={[tw`ml-3 text-xl font-medium`, trendStyle(trend)]}
@@ -276,8 +301,21 @@ const WindowHeader = ({
         )}
       </View>
       {hasPrevious && (
-        <View style={tw`flex flex-row items-center gap-2`}>
-          <View style={tw`size-2.5 rounded-full bg-gray-300 dark:bg-zinc-500`} />
+        <View style={tw`flex flex-row items-center gap-1`}>
+          <MorphIcon
+            color={tw.prefixMatch('dark') ? tw.color('neutral-400') : tw.color('slate-500')}
+            icon={[
+              [
+                'path',
+                {
+                  d: trend > 0 ? mdiTrendingUp : trend < 0 ? mdiTrendingDown : mdiTrendingNeutral,
+                  fill: 'currentColor',
+                  stroke: 'none',
+                },
+              ],
+            ]}
+            size={18}
+          />
           <ReanimatedText
             style={tw`text-base text-slate-500 dark:text-neutral-400`}
             text={previousText}
@@ -293,7 +331,6 @@ const AttendanceChartScreen = () => {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { selectActivity } = useAppPresence();
-  const queryClient = useQueryClient();
   const authStore = useAuthStore();
   const params = useLocalSearchParams<{
     memberId: string;
@@ -413,6 +450,7 @@ const AttendanceChartScreen = () => {
     queryFn: () => getMemberAttendanceAnalytics(memberId, { from: window.from, to: window.to }),
     placeholderData: keepPreviousData,
   });
+
   const {
     data: usage,
     isFetching: isFetchingUsage,
@@ -424,7 +462,11 @@ const AttendanceChartScreen = () => {
     queryFn: () => getMemberUsageAnalytics(memberId, { from: window.from, to: window.to }),
     placeholderData: keepPreviousData,
   });
-  const isSummaryLoading = isDragging || isFetchingAttendance || isFetchingUsage;
+
+  const isSummaryLoading = useMemo(
+    () => isDragging || isFetchingAttendance || isFetchingUsage,
+    [isDragging, isFetchingAttendance, isFetchingUsage],
+  );
 
   const summary = useMemo(() => {
     const contribution = usage?.contribution;
@@ -604,15 +646,6 @@ const AttendanceChartScreen = () => {
     };
   }, [attendance, usage, window.from, window.to, memberId, router, t]);
 
-  const onRefresh = () =>
-    Promise.all(
-      [
-        membersQueryKeys.attendanceAnalyticsById(memberId, window.from, window.to),
-        membersQueryKeys.usageAnalyticsById(memberId, window.from, window.to),
-        membersQueryKeys.activityById(memberId),
-      ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-    );
-
   const fetchErrors: FetchError[] = [
     {
       title: t('analytics.onFetch.fail'),
@@ -638,7 +671,7 @@ const AttendanceChartScreen = () => {
   const attendanceCount = attendance?.attendanceCount;
   const elapsedDays = dayjs(window.to > today ? today : window.to).diff(window.from, 'day') + 1;
   const weeklyAverage = !isNil(attendanceCount)
-    ? attendanceCount / (Math.max(elapsedDays, 1) / 7)
+    ? round(attendanceCount / (Math.max(elapsedDays, 1) / 7), 2)
     : null;
   const activityByDate = useMemo(
     () => new Map((activity ?? []).map((day) => [day.date, day])),
@@ -653,8 +686,7 @@ const AttendanceChartScreen = () => {
           ? compact([profile?.firstName, profile?.lastName]).join(' ') || undefined
           : undefined
       }
-      title={t('analytics.chart.title')}
-      onRefresh={onRefresh}>
+      title={t('analytics.chart.title')}>
       <View onLayout={({ nativeEvent }) => setAvailableWidth(nativeEvent.layout.width)}>
         <View style={tw`mx-auto flex w-full max-w-xl flex-col px-3`}>
           <View style={tw`relative mx-3`}>
@@ -731,11 +763,17 @@ const AttendanceChartScreen = () => {
               <ServiceRow
                 label={t('analytics.chart.attendance')}
                 prefixIcon="clock-outline"
-                renderDescription={() => (
-                  <AppText style={tw`text-sm font-normal text-slate-500 dark:text-neutral-500`}>
-                    {t('analytics.chart.values.visits', { count: visitsCount })}
-                  </AppText>
-                )}
+                renderDescription={() =>
+                  isSummaryLoading ? (
+                    <View style={tw`mt-1.5`}>
+                      <LoadingSkeleton height={14} width={64} />
+                    </View>
+                  ) : (
+                    <AppText style={tw`text-sm font-normal text-slate-500 dark:text-neutral-500`}>
+                      {t('analytics.chart.values.visits', { count: visitsCount })}
+                    </AppText>
+                  )
+                }
                 style={tw`px-3`}>
                 {isSummaryLoading ? (
                   <LoadingSkeleton height={24} width={96} />
@@ -749,7 +787,6 @@ const AttendanceChartScreen = () => {
                     ]}
                     defaults={t('analytics.chart.values.days', {
                       count: attendanceCount ?? 0,
-                      value: formatNumber(attendanceCount ?? 0),
                     })}
                     numberOfLines={1}
                     parent={AppText}
@@ -793,7 +830,6 @@ const AttendanceChartScreen = () => {
                     ]}
                     defaults={t('analytics.chart.values.days', {
                       count: weeklyAverage ?? 0,
-                      value: formatNumber(weeklyAverage ?? 0),
                     })}
                     numberOfLines={1}
                     parent={AppText}
@@ -802,7 +838,11 @@ const AttendanceChartScreen = () => {
                 )}
               </ServiceRow>
               <View style={tw`px-3 pb-4`}>
-                <WeekdaysBar byWeekday={attendance?.byWeekday ?? []} total={attendanceCount ?? 0} />
+                <WeekdaysBar
+                  byWeekday={attendance?.byWeekday ?? []}
+                  loading={isSummaryLoading}
+                  total={attendanceCount ?? 0}
+                />
               </View>
             </View>
           </View>
@@ -815,38 +855,41 @@ const AttendanceChartScreen = () => {
                 icon="calendar-month"
                 size={32}
               />
-              {summary.subscriptionShare > 0 &&
-                Math.round(summary.subscriptionShare * 100) < 100 && (
-                  <View style={tw`absolute right-3 top-3`}>
-                    <AnimatedProgressWheel
-                      rounded
-                      showPercentageSymbol
-                      showProgressLabel
-                      animateFromValue={0}
-                      backgroundColor={
-                        (tw.prefixMatch('dark')
-                          ? tw.color('zinc-700')
-                          : tw.color('gray-200')) as string
-                      }
-                      color={theme.meatBrown}
-                      duration={1000}
-                      easing={Easing.inOut(Easing.ease)}
-                      labelStyle={tw`text-xs font-normal text-slate-500 dark:text-neutral-400`}
-                      max={100}
-                      progress={Math.round(summary.subscriptionShare * 100)}
-                      rotation={'-90deg'}
-                      size={44}
-                      width={4}
-                    />
-                  </View>
-                )}
-              <AppText
-                numberOfLines={1}
-                style={tw`grow text-base font-normal text-slate-500 dark:text-neutral-500`}>
-                {t('analytics.usage.subscriptionsCount', {
+              <View style={tw`absolute right-3 top-3 items-center justify-center`}>
+                <AnimatedProgressWheel
+                  rounded
+                  animateFromValue={0}
+                  backgroundColor={
+                    (tw.prefixMatch('dark') ? tw.color('zinc-700') : tw.color('gray-200')) as string
+                  }
+                  color={theme.meatBrown}
+                  duration={1000}
+                  easing={Easing.inOut(Easing.ease)}
+                  max={100}
+                  progress={Math.round(summary.subscriptionShare * 100)}
+                  rotation={'-90deg'}
+                  size={44}
+                  width={4}
+                />
+                <View style={tw`absolute`}>
+                  <AppNumberFlow
+                    format={PERCENT_FORMAT}
+                    loading={isSummaryLoading}
+                    locales={[i18n.language]}
+                    style={tw`text-xs font-normal text-slate-500 dark:text-neutral-400`}
+                    value={summary.subscriptionShare}
+                  />
+                </View>
+              </View>
+              <AppNumberFlow
+                loading={isSummaryLoading}
+                locales={[i18n.language]}
+                style={tw`text-base font-normal text-slate-500 dark:text-neutral-500`}
+                suffix={t('analytics.usage.suffixes.subscriptions', {
                   count: summary.subscriptionsCount ?? 0,
                 })}
-              </AppText>
+                value={summary.subscriptionsCount ?? 0}
+              />
               {isSummaryLoading ? (
                 <LoadingSkeleton height={28} width={96} />
               ) : (
@@ -860,7 +903,6 @@ const AttendanceChartScreen = () => {
                   ]}
                   defaults={t('analytics.chart.values.days', {
                     count: summary.subscriptionAttendance ?? 0,
-                    value: formatNumber(summary.subscriptionAttendance ?? 0),
                   })}
                   numberOfLines={1}
                   parent={AppText}
@@ -875,35 +917,41 @@ const AttendanceChartScreen = () => {
                 icon="ticket"
                 size={32}
               />
-              {summary.ticketShare > 0 && Math.round(summary.ticketShare * 100) < 100 && (
-                <View style={tw`absolute right-3 top-3`}>
-                  <AnimatedProgressWheel
-                    rounded
-                    showPercentageSymbol
-                    showProgressLabel
-                    animateFromValue={0}
-                    backgroundColor={
-                      (tw.prefixMatch('dark')
-                        ? tw.color('zinc-700')
-                        : tw.color('gray-200')) as string
-                    }
-                    color={theme.blueCrayola}
-                    duration={1000}
-                    easing={Easing.inOut(Easing.ease)}
-                    labelStyle={tw`text-xs font-normal text-slate-500 dark:text-neutral-400`}
-                    max={100}
-                    progress={Math.round(summary.ticketShare * 100)}
-                    rotation={'-90deg'}
-                    size={44}
-                    width={4}
+              <View style={tw`absolute right-3 top-3 items-center justify-center`}>
+                <AnimatedProgressWheel
+                  rounded
+                  animateFromValue={0}
+                  backgroundColor={
+                    (tw.prefixMatch('dark') ? tw.color('zinc-700') : tw.color('gray-200')) as string
+                  }
+                  color={theme.blueCrayola}
+                  duration={1000}
+                  easing={Easing.inOut(Easing.ease)}
+                  max={100}
+                  progress={Math.round(summary.ticketShare * 100)}
+                  rotation={'-90deg'}
+                  size={44}
+                  width={4}
+                />
+                <View style={tw`absolute`}>
+                  <AppNumberFlow
+                    format={PERCENT_FORMAT}
+                    loading={isSummaryLoading}
+                    locales={[i18n.language]}
+                    style={tw`text-xs font-normal text-slate-500 dark:text-neutral-400`}
+                    value={summary.ticketShare}
                   />
                 </View>
-              )}
-              <AppText
-                numberOfLines={1}
-                style={tw`text-base font-normal text-slate-500 dark:text-neutral-500`}>
-                {t('analytics.usage.ticketsOrdered', { count: summary.ticketsCount ?? 0 })}
-              </AppText>
+              </View>
+              <AppNumberFlow
+                loading={isSummaryLoading}
+                locales={[i18n.language]}
+                style={tw`text-base font-normal text-slate-500 dark:text-neutral-500`}
+                suffix={t('analytics.usage.suffixes.ticketsOrdered', {
+                  count: summary.ticketsCount ?? 0,
+                })}
+                value={summary.ticketsCount ?? 0}
+              />
               {isSummaryLoading ? (
                 <LoadingSkeleton height={28} width={96} />
               ) : (
@@ -917,7 +965,6 @@ const AttendanceChartScreen = () => {
                   ]}
                   defaults={t('analytics.chart.values.consumed', {
                     count: summary.ticketAttendance ?? 0,
-                    value: formatNumber(summary.ticketAttendance ?? 0),
                   })}
                   numberOfLines={1}
                   parent={AppText}
@@ -943,6 +990,7 @@ const AttendanceChartScreen = () => {
                   <View style={tw`self-start overflow-hidden`}>
                     <AppNumberFlow
                       format={AMOUNT_FORMAT_OPTIONS}
+                      loading={isFetchingUsage}
                       locales={[i18n.language]}
                       style={tw`text-3xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}
                       value={contribution.amount}
@@ -961,6 +1009,7 @@ const AttendanceChartScreen = () => {
                     </AppText>
                     <AppNumberFlow
                       format={AMOUNT_FORMAT_OPTIONS}
+                      loading={isFetchingUsage}
                       locales={[i18n.language]}
                       style={tw`text-3xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}
                       value={contribution.saved}
@@ -996,10 +1045,18 @@ const AttendanceChartScreen = () => {
                     <AppText style={tw`text-base font-normal text-slate-500 dark:text-neutral-400`}>
                       {label}
                     </AppText>
-                    <AppText
-                      style={tw`ml-auto text-base font-medium text-slate-900 dark:text-gray-200`}>
-                      {fractionAmount(amount, undefined, i18n.language)}
-                    </AppText>
+                    <View style={tw`ml-auto`}>
+                      <AppNumberFlow
+                        format={{
+                          ...AMOUNT_FORMAT_OPTIONS,
+                          minimumFractionDigits: amount % 1 ? 2 : 0,
+                        }}
+                        loading={isFetchingUsage}
+                        locales={[i18n.language]}
+                        style={tw`text-base font-medium text-slate-900 dark:text-gray-200`}
+                        value={amount}
+                      />
+                    </View>
                   </View>
                 ))}
               </View>
@@ -1035,22 +1092,23 @@ const AttendanceChartScreen = () => {
                   </AppText>
                   <View
                     style={[
-                      tw`ml-auto rounded-full px-2.5 py-0.5`,
+                      tw`ml-auto self-end rounded-full px-2.5 py-0.5`,
                       summary.costPerDayDelta < 0
                         ? tw`bg-green-100 dark:bg-green-900/80`
                         : tw`bg-red-100 dark:bg-red-900/80`,
                     ]}>
-                    <AppText
-                      numberOfLines={1}
-                      style={[
-                        tw`text-base font-semibold leading-5`,
+                    <AppNumberFlow
+                      format={{ ...PERCENT_FORMAT, signDisplay: 'exceptZero' }}
+                      loading={isFetchingUsage}
+                      locales={[i18n.language]}
+                      style={tw.style(
+                        'text-base font-semibold leading-5',
                         summary.costPerDayDelta < 0
-                          ? tw`text-green-800 dark:text-green-200`
-                          : tw`text-red-800 dark:text-red-200`,
-                      ]}>
-                      {summary.costPerDayDelta > 0 && '+'}
-                      {summary.costPerDayDelta.toLocaleString(i18n.language, PERCENT_FORMAT)}
-                    </AppText>
+                          ? 'text-green-800 dark:text-green-200'
+                          : 'text-red-800 dark:text-red-200',
+                      )}
+                      value={summary.costPerDayDelta}
+                    />
                   </View>
                 </View>
               </View>
@@ -1069,7 +1127,11 @@ const AttendanceChartScreen = () => {
                 {(isFetchingAttendance || isFetchingUsage) && (
                   <LoadingProgressBar style={tw`absolute inset-x-0 top-0`} />
                 )}
-                <PillBars bars={breakdown.bars} max={31} />
+                <PillBars
+                  bars={breakdown.bars}
+                  loading={isFetchingAttendance || isFetchingUsage}
+                  max={31}
+                />
               </View>
             </View>
           )}

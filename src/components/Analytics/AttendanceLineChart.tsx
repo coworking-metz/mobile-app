@@ -1,18 +1,25 @@
+import { mdiCheck, mdiChevronDown } from '@mdi/js';
 import {
+  Blur,
   Canvas,
   Circle,
+  ColorMatrix,
   DashPathEffect,
   Group,
   Line,
   LinearGradient,
   matchFont,
+  Paint,
   Path,
   Rect,
+  RoundedRect,
+  Shadow,
   Skia,
   vec,
 } from '@shopify/react-native-skia';
 import dayjs from 'dayjs';
 import { range } from 'lodash';
+import { MorphIcon } from 'morphicons/react-native';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -26,6 +33,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withRepeat,
+  withSequence,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -51,8 +59,18 @@ const GRID_ROWS = 4;
 const MAX_POINTS = 400;
 const EDGE_WIDTH = 32;
 const EDGE_SPEED = 0.5;
+const PULL_DISTANCE = 80;
+const ARMED_PULL = 0.8;
+const PULL_MIN_VELOCITY = 150;
+const PULL_DIRECTION_RATIO = 2;
+const GOOEY_MATRIX = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 18, -7];
 const MIN_LENGTH = 7;
 const YEAR_LABEL_Y = 14;
+
+const CHEVRON_ICON = [
+  ['path', { d: mdiChevronDown, fill: 'currentColor', stroke: 'none' }],
+] as const;
+const CHECK_ICON = [['path', { d: mdiCheck, fill: 'currentColor', stroke: 'none' }]] as const;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -347,21 +365,50 @@ const AttendanceLineChart = ({
       ? labelAt(firstTime, months, offset.value + indices[pointerIndex.value])
       : '',
   );
+  const [isPullArmed, setPullArmed] = useState(false);
+  const pull = useSharedValue(0);
+  const pullOriginY = useSharedValue(-1);
+  const detach = useSharedValue(0);
+  const isArmed = useSharedValue(false);
+  const iconPop = useSharedValue(1);
+  const bubbleX = useDerivedValue(() =>
+    clamp(
+      pointerX.value - bubbleSize.value.width / 2,
+      -bleed,
+      Math.max(width + bleed - bubbleSize.value.width, -bleed),
+    ),
+  );
+  const bubbleY = useDerivedValue(() =>
+    below.value
+      ? Math.min(pointerY.value + 12, HEIGHT - bubbleSize.value.height)
+      : Math.max(pointerY.value - bubbleSize.value.height - 12, 0),
+  );
+  const bubbleRadius = useDerivedValue(() => bubbleSize.value.height / 2);
+  const bubbleWidth = useDerivedValue(() => bubbleSize.value.width);
+  const bubbleHeight = useDerivedValue(() => bubbleSize.value.height);
+  const bubbleColor = (isDark ? tw.color('zinc-800') : tw.color('white')) as string;
+  const dropRadius = useDerivedValue(() => 4 + 12 * pull.value);
+  const dropX = useDerivedValue(() => bubbleX.value + bubbleSize.value.width / 2);
+  const dropY = useDerivedValue(
+    () =>
+      bubbleY.value +
+      bubbleSize.value.height / 2 +
+      bubbleRadius.value +
+      dropRadius.value +
+      14 * pull.value -
+      2 +
+      detach.value,
+  );
   const bubbleStyle = useAnimatedStyle(() => ({
     opacity: pointerOpacity.value,
+    transform: [{ translateX: bubbleX.value }, { translateY: bubbleY.value }],
+  }));
+  const shiftIconStyle = useAnimatedStyle(() => ({
+    opacity: pointerOpacity.value * clamp((pull.value - 0.4) / 0.4, 0, 1),
     transform: [
-      {
-        translateX: clamp(
-          pointerX.value - bubbleSize.value.width / 2,
-          -bleed,
-          Math.max(width + bleed - bubbleSize.value.width, -bleed),
-        ),
-      },
-      {
-        translateY: below.value
-          ? Math.min(pointerY.value + 12, HEIGHT - bubbleSize.value.height)
-          : Math.max(pointerY.value - bubbleSize.value.height - 12, 0),
-      },
+      { translateX: dropX.value - 8 },
+      { translateY: dropY.value - 8 },
+      { scale: clamp(pull.value / ARMED_PULL, 0, 1) * iconPop.value },
     ],
   }));
 
@@ -411,6 +458,10 @@ const AttendanceLineChart = ({
     .activeOffsetX([-8, 8])
     .failOffsetY([-12, 12])
     .onBegin(({ x }) => {
+      pull.value = 0;
+      pullOriginY.value = -1;
+      detach.value = 0;
+      isArmed.value = false;
       pointerIndex.value = toPoint(x);
       pointedDay.value = indices[pointerIndex.value];
       scheduleOnRN(vibrate, HapticFeedbackType.Light);
@@ -419,7 +470,26 @@ const AttendanceLineChart = ({
       isTouching.value = true;
       touchX.value = x;
     })
-    .onUpdate(({ x }) => {
+    .onUpdate(({ x, y, velocityX, velocityY }) => {
+      if (
+        pullOriginY.value < 0 &&
+        velocityY > PULL_MIN_VELOCITY &&
+        velocityY > PULL_DIRECTION_RATIO * Math.abs(velocityX)
+      ) {
+        pullOriginY.value = y;
+      }
+      if (pullOriginY.value >= 0 && y < pullOriginY.value) pullOriginY.value = -1;
+      pull.value =
+        pullOriginY.value < 0 ? 0 : 1 - Math.exp(-(y - pullOriginY.value) / PULL_DISTANCE);
+      const armed = pull.value >= ARMED_PULL;
+      if (armed !== isArmed.value) {
+        isArmed.value = armed;
+        scheduleOnRN(setPullArmed, armed);
+        scheduleOnRN(vibrate, armed ? HapticFeedbackType.Medium : HapticFeedbackType.Light);
+        detach.value = withSpring(armed ? 10 : 0, { damping: 8, stiffness: 260 });
+        if (armed) iconPop.value = withSequence(withSpring(1.3), withSpring(1));
+      }
+      if (pullOriginY.value >= 0) return;
       touchX.value = x;
       const point = toPoint(x);
       if (point !== pointerIndex.value) scheduleOnRN(vibrate, HapticFeedbackType.Selection);
@@ -427,29 +497,44 @@ const AttendanceLineChart = ({
       pointedDay.value = indices[pointerIndex.value];
     })
     .onFinalize(() => {
+      const armed = isArmed.value;
+      const day = pointerIndex.value >= 0 ? indices[pointerIndex.value] : -1;
+      isArmed.value = false;
+      scheduleOnRN(setPullArmed, false);
+      pullOriginY.value = -1;
+      pull.value = withSpring(0, { damping: 9, stiffness: 180 });
+      detach.value = withSpring(0, { damping: 9, stiffness: 180 });
       isTouching.value = false;
       pointerIndex.value = -1;
       const start = offset.value;
-      const target = !isEdgeScrolling.value
-        ? start
-        : start > lastDay
-          ? lastDay - length + 1
-          : start < firstDay
-            ? firstDay
-            : Math.round(start);
-      const endDay = clamp(lastDay - target, 0, length - 1);
-      pointedDay.value = withTiming(endDay, { duration: 350 }, (finished) => {
-        if (finished) pointedDay.value = -1;
-      });
+      if (armed && day >= 0) {
+        const wasEdgeScrolling = isEdgeScrolling.value;
+        isEdgeScrolling.value = false;
+        const shifted = Math.round(start) + day - length + 1;
+        pointedDay.value = withTiming(length - 1, { duration: 300 }, (finished) => {
+          if (finished) pointedDay.value = -1;
+        });
+        if (shifted === Math.round(start) && !wasEdgeScrolling) return;
+        offset.value = withTiming(shifted, { duration: 300 });
+        scheduleOnRN(onScrubEnd, shifted);
+        return;
+      }
+      pointedDay.value = withTiming(
+        clamp(lastDay - windowOffset, 0, length - 1),
+        { duration: 350 },
+        (finished) => {
+          if (finished) pointedDay.value = -1;
+        },
+      );
       if (!isEdgeScrolling.value) return;
       isEdgeScrolling.value = false;
-      offset.value = withTiming(target, { duration: target === Math.round(start) ? 120 : 300 });
-      scheduleOnRN(onScrubEnd, target);
+      offset.value = withTiming(windowOffset, { duration: 300 });
+      scheduleOnRN(onScrubEnd, windowOffset);
     });
 
   useFrameCallback(({ timeSincePreviousFrame }) => {
     const x = touchX.value;
-    if (!isTouching.value || !width || !timeSincePreviousFrame) return;
+    if (!isTouching.value || pullOriginY.value >= 0 || !width || !timeSincePreviousFrame) return;
     const depth =
       x < EDGE_WIDTH
         ? (x - EDGE_WIDTH) / EDGE_WIDTH
@@ -632,18 +717,57 @@ const AttendanceLineChart = ({
             )}
           </View>
           {renderHeader()}
+          {width > 0 && (
+            <Canvas
+              pointerEvents="none"
+              style={[
+                tw`absolute top-0`,
+                { left: -bleed, width: width + 2 * bleed, height: HEIGHT + 64 },
+              ]}>
+              <Group
+                layer={
+                  <Paint>
+                    <Shadow blur={6} color="rgba(0, 0, 0, 0.15)" dx={0} dy={2} />
+                  </Paint>
+                }
+                opacity={pointerOpacity}
+                transform={[{ translateX: bleed }]}>
+                <Group
+                  layer={
+                    <Paint>
+                      <Blur blur={5} />
+                      <ColorMatrix matrix={GOOEY_MATRIX} />
+                    </Paint>
+                  }>
+                  <RoundedRect
+                    color={bubbleColor}
+                    height={bubbleHeight}
+                    r={bubbleRadius}
+                    width={bubbleWidth}
+                    x={bubbleX}
+                    y={bubbleY}
+                  />
+                  <Circle color={bubbleColor} cx={dropX} cy={dropY} r={dropRadius} />
+                </Group>
+              </Group>
+            </Canvas>
+          )}
           <Animated.View
             pointerEvents="none"
-            style={[
-              tw`absolute left-0 top-0 rounded-full bg-white px-3 py-1 shadow-md dark:bg-zinc-800`,
-              bubbleStyle,
-            ]}
+            style={[tw`absolute left-0 top-0 px-3 py-1`, bubbleStyle]}
             onLayout={({ nativeEvent: { layout } }) => {
               bubbleSize.value = { width: layout.width, height: layout.height };
             }}>
             <ReanimatedText
               style={tw`text-sm font-medium text-slate-900 dark:text-gray-200`}
               text={bubbleLabel}
+            />
+          </Animated.View>
+          <Animated.View pointerEvents="none" style={[tw`absolute left-0 top-0`, shiftIconStyle]}>
+            <MorphIcon
+              color={(isDark ? tw.color('gray-200') : tw.color('slate-900')) as string}
+              icon={isPullArmed ? CHECK_ICON : CHEVRON_ICON}
+              size={16}
             />
           </Animated.View>
         </View>

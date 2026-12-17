@@ -1,9 +1,11 @@
 import Color from 'color';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import Animated, { CSSTransitionProperties } from 'react-native-reanimated';
 import tw from 'twrnc';
 import AppIcon from '@/components/AppIcon';
+import AppNumberFlow from '@/components/AppNumberFlow';
 import AppText from '@/components/AppText';
 import { theme } from '@/helpers/colors';
 
@@ -37,11 +39,14 @@ const pillWidth = (value: number, max: number, trackWidth: number) =>
 
 const PillBars = ({
   bars,
+  loading = false,
   max = Math.max(...bars.map(({ value }) => value), 0),
 }: {
   bars: PillBar[];
+  loading?: boolean;
   max?: number;
 }) => {
+  const { i18n } = useTranslation();
   const [trackWidth, setTrackWidth] = useState(0);
   const [labelWidth, setLabelWidth] = useState(0);
   const colors = barColors(tw.prefixMatch('dark'));
@@ -97,11 +102,12 @@ const PillBars = ({
                     { width: innerWidth, backgroundColor: colors.inner },
                     WIDTH_TRANSITION,
                   ]}>
-                  <AppText
-                    numberOfLines={1}
-                    style={tw`text-[10px] font-semibold text-white dark:text-zinc-900`}>
-                    {Math.round(innerValue)}
-                  </AppText>
+                  <AppNumberFlow
+                    loading={loading}
+                    locales={[i18n.language]}
+                    style={tw`text-[10px] font-semibold text-white dark:text-zinc-900`}
+                    value={Math.round(innerValue)}
+                  />
                 </Animated.View>
                 {index === starredIndex && (
                   <AppIcon
