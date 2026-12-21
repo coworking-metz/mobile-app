@@ -39,6 +39,15 @@ interface AuthState {
 
 const authLogger = log.extend(`[auth]`);
 
+const decodeAccessToken = (accessToken: string): ApiUser | null => {
+  try {
+    return jwtDecode<ApiUser>(accessToken);
+  } catch (error) {
+    authLogger.warn(`Unable to decode access token`, error);
+    return null;
+  }
+};
+
 const useAuthStore = create<AuthState>()(
   subscribeWithSelector(
     persist(
@@ -97,7 +106,7 @@ const useAuthStore = create<AuthState>()(
           disconnectOnUnauthorized = true,
         ): Promise<string | null> => {
           const accessToken = get().accessToken;
-          const expired = accessToken ? jwtDecode<ApiUser | null>(accessToken)?.exp : null;
+          const expired = accessToken ? decodeAccessToken(accessToken)?.exp : null;
 
           if (!expired || dayjs().isAfter(dayjs.unix(expired))) {
             return get().refreshAccessToken(disconnectOnUnauthorized);
@@ -162,7 +171,7 @@ useAuthStore.subscribe(
   (state) => state.accessToken,
   (accessToken) => {
     if (accessToken) {
-      const user = jwtDecode<ApiUser | null>(accessToken);
+      const user = decodeAccessToken(accessToken);
       Sentry.setUser({ email: user?.email });
       useAuthStore.setState({ user });
     } else {

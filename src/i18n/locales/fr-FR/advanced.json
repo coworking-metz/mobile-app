@@ -27,10 +27,11 @@
   },
   "settings": {
     "accessToken": {
+      "description": "Authentifie les requêtes envoyées à l'API, valable peu de\u00A0temps.",
       "label": "Jeton d'accès"
     },
     "apiBaseUrl": {
-      "description": "Les appels à l'API seront relatif à cette URL.",
+      "description": "Les appels à l'API seront relatifs à cette\u00A0URL.",
       "label": "URL de base pour l'API"
     },
     "hasBeenInvitedToReview": {
@@ -52,9 +53,11 @@
       "label": "Passer la présentation au\u00A0démarrage"
     },
     "pushNotificationsToken": {
+      "description": "Identifie cet appareil auprès du service de notifications\u00A0push.",
       "label": "Jeton de notifications push"
     },
     "refreshToken": {
+      "description": "Permet d'obtenir un nouveau jeton d'accès lorsqu'il\u00A0expire.",
       "label": "Jeton de rafraîchissement"
     },
     "title": "Paramètres de l'application",
