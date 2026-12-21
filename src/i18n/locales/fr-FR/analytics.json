@@ -59,8 +59,14 @@
     "label": "Présence sur\n6 mois",
     "none": "Aucune"
   },
-  "onFetch": {
-    "fail": "Impossible de récupérer vos statistiques"
+  "onFetchActivity": {
+    "fail": "Impossible de récupérer votre historique"
+  },
+  "onFetchAttendance": {
+    "fail": "Impossible de récupérer vos statistiques de présence"
+  },
+  "onFetchUsage": {
+    "fail": "Impossible de récupérer vos statistiques d'utilisation"
   },
   "title": "Statistiques",
   "usage": {

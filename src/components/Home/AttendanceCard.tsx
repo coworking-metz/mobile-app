@@ -1,43 +1,33 @@
 import { useQuery } from '@tanstack/react-query';
-import dayjs from 'dayjs';
 import { Trans, useTranslation } from 'react-i18next';
 import { StyleProp, ViewStyle } from 'react-native';
 import tw from 'twrnc';
-import { DEFAULT_PRESET, getPresetWindow, shiftPresetWindow } from '@/components/Analytics/period';
 import AppIcon from '@/components/AppIcon';
 import AppSquircleView from '@/components/AppSquircleView';
 import AppText from '@/components/AppText';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
-import { DATE_FORMAT } from '@/helpers/date';
 import { formatNumber } from '@/helpers/numeric';
-import { getMemberAttendanceAnalytics } from '@/services/api/members';
+import { getMemberProfile } from '@/services/api/members';
 import { membersQueryKeys } from '@/services/query';
+import useAuthStore from '@/stores/auth';
 
-export const getRecentWindow = () =>
-  getPresetWindow(DEFAULT_PRESET, dayjs().format(DATE_FORMAT), '');
-
-const AttendanceCard = ({
-  memberId,
-  style,
-}: {
-  memberId: string;
-  style?: StyleProp<ViewStyle>;
-}) => {
+const AttendanceCard = ({ style }: { style?: StyleProp<ViewStyle> }) => {
   const { t } = useTranslation();
-  const window = getRecentWindow();
-  const { data: attendance, isLoading: isLoadingAttendance } = useQuery({
-    queryKey: membersQueryKeys.attendanceAnalyticsById(memberId, window.from, window.to),
-    queryFn: () => getMemberAttendanceAnalytics(memberId, { from: window.from, to: window.to }),
-  });
-  const previousWindow = shiftPresetWindow(window, DEFAULT_PRESET, -1, '');
-  const { data: previousAttendance } = useQuery({
-    queryKey: membersQueryKeys.attendanceAnalyticsById(
-      memberId,
-      previousWindow.from,
-      previousWindow.to,
-    ),
-    queryFn: () =>
-      getMemberAttendanceAnalytics(memberId, { from: previousWindow.from, to: previousWindow.to }),
+  const authStore = useAuthStore();
+
+  const {
+    isPending: isPendingProfile,
+    data: profile,
+    isEnabled: isProfileQueryEnabled,
+  } = useQuery({
+    queryKey: authStore.user?.id ? membersQueryKeys.profileById(authStore.user?.id) : [],
+    queryFn: ({ queryKey: [_, userId] }) => {
+      if (userId) {
+        return getMemberProfile(userId as string);
+      }
+      throw new Error(t('account.profile.onFetch.missing'));
+    },
+    enabled: !!authStore.user?.id,
   });
 
   return (
@@ -58,9 +48,9 @@ const AttendanceCard = ({
         style={tw`grow text-base font-normal text-slate-500 dark:text-neutral-500`}>
         {t('analytics.home.label')}
       </AppText>
-      {isLoadingAttendance ? (
+      {isProfileQueryEnabled && isPendingProfile ? (
         <LoadingSkeleton height={28} width={96} />
-      ) : attendance?.attendanceCount ? (
+      ) : profile?.activity ? (
         <Trans
           components={[
             <AppText
@@ -70,8 +60,8 @@ const AttendanceCard = ({
             />,
           ]}
           defaults={t('analytics.home.days', {
-            count: attendance.attendanceCount,
-            value: formatNumber(attendance.attendanceCount),
+            count: profile.activity,
+            value: formatNumber(profile.activity),
           })}
           ellipsizeMode="clip"
           numberOfLines={1}
@@ -86,16 +76,6 @@ const AttendanceCard = ({
           {t('analytics.home.none')}
         </AppText>
       )}
-      {attendance &&
-        previousAttendance &&
-        attendance.attendanceCount > previousAttendance.attendanceCount && (
-          <AppIcon
-            color={tw.prefixMatch('dark') ? tw.color('emerald-700') : tw.color('emerald-600')}
-            icon="trending-up"
-            size={20}
-            style={tw`absolute right-3 top-3 z-10`}
-          />
-        )}
     </AppSquircleView>
   );
 };

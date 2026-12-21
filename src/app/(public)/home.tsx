@@ -26,7 +26,7 @@ import AppIconButton from '@/components/AppIconButton';
 import AppPressable from '@/components/AppPressable';
 import AppText from '@/components/AppText';
 import FetchBadge from '@/components/FetchBadge';
-import AttendanceCard, { getRecentWindow } from '@/components/Home/AttendanceCard';
+import AttendanceCard from '@/components/Home/AttendanceCard';
 import AttendanceCount from '@/components/Home/AttendanceCount';
 import BalanceBottomSheet from '@/components/Home/BalanceBottomSheet';
 import BalanceCard from '@/components/Home/BalanceCard';
@@ -482,15 +482,11 @@ export default function HomeScreen() {
                 pathname: '/analytics/attendance/[memberId]',
                 params: {
                   memberId: authStore.user.id,
-                  ...getRecentWindow(),
                   preset: DEFAULT_PRESET,
                 },
               }}>
               <AppPressable style={tw`flex flex-row items-stretch`}>
-                <AttendanceCard
-                  memberId={authStore.user.id as string}
-                  style={tw`min-h-[9.5rem] min-w-32`}
-                />
+                <AttendanceCard style={tw`min-h-[9.5rem] min-w-32`} />
               </AppPressable>
             </Link>
           )}

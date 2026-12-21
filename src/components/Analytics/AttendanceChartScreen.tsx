@@ -120,7 +120,6 @@ const WeekdaysBar = ({
   loading: boolean;
 }) => {
   const { t, i18n } = useTranslation();
-  if (!total) return null;
   const weekdays = WEEKDAYS_ORDER.map((weekday, index) => ({
     key: String(weekday),
     label: capitalize(dayjs().day(weekday).format('ddd').replace(/\.$/, '')),
@@ -144,13 +143,16 @@ const WeekdaysBar = ({
         ]
       : []),
   ];
-  if (!segments.length) return null;
   const favorite = maxBy(weekdays, 'attendance')?.key;
   const shown = sumBy(segments, 'attendance');
 
   return (
     <View style={tw`flex flex-col gap-1.5`}>
-      <View style={tw`flex h-7 flex-row gap-0.5 overflow-hidden rounded-full`}>
+      <View
+        style={[
+          tw`flex h-7 flex-row gap-0.5 overflow-hidden rounded-full`,
+          !segments.length && tw`bg-gray-200 dark:bg-neutral-700`,
+        ]}>
         {segments.map(({ key, attendance, color }) => (
           <Animated.View
             key={key}
@@ -648,19 +650,19 @@ const AttendanceChartScreen = () => {
 
   const fetchErrors: FetchError[] = [
     {
-      title: t('analytics.onFetch.fail'),
+      title: t('analytics.onFetchAttendance.fail'),
       error: attendanceError,
       updatedAt: attendanceErrorUpdatedAt,
       onRetry: refetchAttendance,
     },
     {
-      title: t('analytics.onFetch.fail'),
+      title: t('analytics.onFetchUsage.fail'),
       error: usageError,
       updatedAt: usageErrorUpdatedAt,
       onRetry: refetchUsage,
     },
     {
-      title: t('analytics.onFetch.fail'),
+      title: t('analytics.onFetchActivity.fail'),
       error: activityError,
       updatedAt: activityErrorUpdatedAt,
       onRetry: refetchActivity,
@@ -749,7 +751,7 @@ const AttendanceChartScreen = () => {
             />
           </View>
 
-          <View style={tw`mt-6 flex flex-col gap-2`}>
+          <View style={tw`mt-12 flex flex-col gap-2`}>
             <SectionTitle
               loading={isFetchingAttendance || isFetchingUsage || isFetchingActivity}
               style={tw`mx-3`}
@@ -1115,7 +1117,7 @@ const AttendanceChartScreen = () => {
             )}
 
           {attendance?.visitsCount !== 0 && breakdown && (
-            <View style={tw`mt-6 flex flex-col gap-2`}>
+            <View style={tw`mt-12 flex flex-col gap-2`}>
               <SectionTitle style={tw`mx-3`} title={breakdown.title}>
                 <FetchBadge
                   errors={fetchErrors}

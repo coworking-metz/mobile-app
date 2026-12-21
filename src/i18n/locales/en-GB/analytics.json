@@ -59,8 +59,14 @@
     "label": "Attendance\nover 6 months",
     "none": "None"
   },
-  "onFetch": {
-    "fail": "Unable to fetch your statistics"
+  "onFetchActivity": {
+    "fail": "Unable to fetch your activity history"
+  },
+  "onFetchAttendance": {
+    "fail": "Unable to fetch your attendance statistics"
+  },
+  "onFetchUsage": {
+    "fail": "Unable to fetch your usage statistics"
   },
   "title": "Analytics",
   "usage": {
