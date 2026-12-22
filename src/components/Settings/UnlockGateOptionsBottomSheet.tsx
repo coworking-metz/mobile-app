@@ -39,6 +39,7 @@ import { formatDuration } from '@/i18n';
 import { getUnlockSteelGateOptions } from '@/services/api/services';
 import { requestBeaconLocationPermission } from '@/services/beacon';
 import { onPremiseQueryKeys } from '@/services/query';
+import useAuthStore from '@/stores/auth';
 import useSettingsStore from '@/stores/settings';
 import useUnlockGateStore from '@/stores/unlock-gate';
 
@@ -59,6 +60,7 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
   Omit<AppBottomSheetProps, 'children'>
 > = ({ style, ...props }, forwardedRef) => {
   const { t } = useTranslation();
+  const authStore = useAuthStore();
   const unlockGateDurationInMs = useSettingsStore((state) => state.unlockGateDurationInMs);
   const withGateUnlockOnApproach = useSettingsStore((state) => state.withGateUnlockOnApproach);
   const commutingMode = useSettingsStore((state) => state.commutingMode);
@@ -86,7 +88,7 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
     queryKey: onPremiseQueryKeys.unlockGateOptions(),
     queryFn: getUnlockSteelGateOptions,
     staleTime: UNLOCK_GATE_OPTIONS_STALE_TIME,
-    enabled: withGateUnlockOnApproach,
+    enabled: withGateUnlockOnApproach && !!authStore.user?.id,
   });
 
   useEffect(() => {

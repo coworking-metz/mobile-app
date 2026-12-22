@@ -1,22 +1,23 @@
 import { useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { Link, useRouter } from 'expo-router';
 import { useVerticalBarEdgeIOS } from 'expo-status-bar';
 import * as Updates from 'expo-updates';
 import { isNil } from 'lodash';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, View } from 'react-native';
 import tw, { useDeviceContext } from 'twrnc';
-import AppIconButton from '@/components/AppIconButton';
+import { AppBottomSheetRef } from '@/components/AppBottomSheet';
 import AppSwitch from '@/components/AppSwitch';
+import AppText from '@/components/AppText';
 import AppTextField from '@/components/AppTextField';
 import Divider from '@/components/Divider';
 import SectionTitle from '@/components/Layout/SectionTitle';
 import ServiceLayout, { useContentInsets } from '@/components/Layout/ServiceLayout';
 import ServiceRow from '@/components/Layout/ServiceRow';
+import TextFieldBottomSheet from '@/components/Settings/TextFieldBottomSheet';
 import { log } from '@/helpers/logger';
 import useAppScreen from '@/helpers/screen';
 import { HTTP } from '@/services/http';
@@ -43,6 +44,10 @@ const Advanced = () => {
   const router = useRouter();
   const [isClearingCache, setClearingCache] = useState(false);
   const [isResetting, setResetting] = useState(false);
+  const apiBaseUrlBottomSheetRef = useRef<AppBottomSheetRef>(null);
+  const pushNotificationsTokenBottomSheetRef = useRef<AppBottomSheetRef>(null);
+  const accessTokenBottomSheetRef = useRef<AppBottomSheetRef>(null);
+  const refreshTokenBottomSheetRef = useRef<AppBottomSheetRef>(null);
 
   const onSwitchAuthStorage = useCallback(
     async (value: boolean) => {
@@ -148,23 +153,6 @@ const Advanced = () => {
       { cancelable: true },
     );
   }, [t]);
-
-  const onCopyToClipboard = useCallback(
-    (text: string) => {
-      Clipboard.setStringAsync(text)
-        .then(() => {
-          toastStore.add({
-            message: t('advanced.onCopyToClipboard.success'),
-            type: 'success',
-            timeout: TOAST_SUCCESS_TIMEOUT,
-          });
-        })
-        .catch((error) =>
-          noticeStore.addError(error, { title: t('advanced.onCopyToClipboard.fail') }),
-        );
-    },
-    [toastStore, t],
-  );
 
   const contentInsets = useContentInsets(null, 12);
 
@@ -311,75 +299,54 @@ const Advanced = () => {
           />
         </ServiceRow>
 
-        <AppTextField
-          autoCapitalize="none"
-          containerStyle={tw`mx-3 mt-3`}
-          keyboardType="url"
-          label={t('advanced.settings.apiBaseUrl.label')}
-          placeholder={HTTP.defaults.baseURL}
-          value={settingsStore.apiBaseUrl ?? ''}
-          onChangeText={(apiBaseUrl) => useSettingsStore.setState({ apiBaseUrl })}
-        />
+        <AppText style={tw`mx-3 mt-3 text-base font-normal leading-5 dark:text-gray-200`}>
+          {t('advanced.settings.apiBaseUrl.label')}
+        </AppText>
+        <AppText style={tw`mx-3 text-sm font-normal text-slate-500 dark:text-neutral-500`}>
+          {t('advanced.settings.apiBaseUrl.description')}
+        </AppText>
         <AppTextField
           readOnly
-          autoCapitalize="none"
-          containerStyle={tw`mx-3`}
-          keyboardType="default"
-          label={t('advanced.settings.pushNotificationsToken.label')}
+          containerStyle={tw`mx-3 mt-2`}
+          placeholder={HTTP.defaults.baseURL}
+          value={settingsStore.apiBaseUrl ?? ''}
+          onPress={() => apiBaseUrlBottomSheetRef.current?.open()}
+        />
+        <AppText style={tw`mx-3 text-base font-normal leading-5 dark:text-gray-200`}>
+          {t('advanced.settings.pushNotificationsToken.label')}
+        </AppText>
+        <AppText style={tw`mx-3 text-sm font-normal text-slate-500 dark:text-neutral-500`}>
+          {t('advanced.settings.pushNotificationsToken.description')}
+        </AppText>
+        <AppTextField
+          readOnly
+          containerStyle={tw`mx-3 mt-2`}
           value={notificationsStore.expoPushToken ?? ''}
-          onChangeText={(expoPushToken) => useNotificationStore.setState({ expoPushToken })}
-          {...(notificationsStore.expoPushToken && {
-            trailingAccessory: (
-              <AppIconButton
-                icon="content-copy"
-                iconSize={20}
-                style={tw`absolute right-2 size-8 shrink-0`}
-                onPress={() => onCopyToClipboard(notificationsStore.expoPushToken ?? '')}
-              />
-            ),
-          })}
+          onPress={() => pushNotificationsTokenBottomSheetRef.current?.open()}
         />
+        <AppText style={tw`mx-3 text-base font-normal leading-5 dark:text-gray-200`}>
+          {t('advanced.settings.accessToken.label')}
+        </AppText>
+        <AppText style={tw`mx-3 text-sm font-normal text-slate-500 dark:text-neutral-500`}>
+          {t('advanced.settings.accessToken.description')}
+        </AppText>
         <AppTextField
-          autoCapitalize="none"
-          containerStyle={tw`mx-3`}
-          keyboardType="default"
-          label={t('advanced.settings.accessToken.label')}
-          placeholder={authStore.accessToken ?? ''}
-          value={`${authStore.accessToken}`}
-          onChangeText={(accessToken) =>
-            useAuthStore.setState({ accessToken: accessToken || null })
-          }
-          {...(authStore.accessToken && {
-            trailingAccessory: (
-              <AppIconButton
-                icon="content-copy"
-                iconSize={20}
-                style={tw`absolute right-2 size-8 shrink-0`}
-                onPress={() => onCopyToClipboard(authStore.accessToken ?? '')}
-              />
-            ),
-          })}
+          readOnly
+          containerStyle={tw`mx-3 mt-2`}
+          value={authStore.accessToken ?? ''}
+          onPress={() => accessTokenBottomSheetRef.current?.open()}
         />
+        <AppText style={tw`mx-3 text-base font-normal leading-5 dark:text-gray-200`}>
+          {t('advanced.settings.refreshToken.label')}
+        </AppText>
+        <AppText style={tw`mx-3 text-sm font-normal text-slate-500 dark:text-neutral-500`}>
+          {t('advanced.settings.refreshToken.description')}
+        </AppText>
         <AppTextField
-          autoCapitalize="none"
-          containerStyle={tw`mx-3`}
-          keyboardType="default"
-          label={t('advanced.settings.refreshToken.label')}
-          placeholder={authStore.refreshToken ?? ''}
-          value={`${authStore.refreshToken}`}
-          onChangeText={(refreshToken) =>
-            useAuthStore.setState({ refreshToken: refreshToken || null })
-          }
-          {...(authStore.refreshToken && {
-            trailingAccessory: (
-              <AppIconButton
-                icon="content-copy"
-                iconSize={20}
-                style={tw`absolute right-2 size-8 shrink-0`}
-                onPress={() => onCopyToClipboard(authStore.refreshToken ?? '')}
-              />
-            ),
-          })}
+          readOnly
+          containerStyle={tw`mx-3 mt-2`}
+          value={authStore.refreshToken ?? ''}
+          onPress={() => refreshTokenBottomSheetRef.current?.open()}
         />
         <Divider style={tw`mx-3`} />
         <ServiceRow
@@ -393,6 +360,36 @@ const Advanced = () => {
           />
         </ServiceRow>
       </View>
+      <TextFieldBottomSheet
+        ref={apiBaseUrlBottomSheetRef}
+        description={t('advanced.settings.apiBaseUrl.description')}
+        keyboardType="url"
+        placeholder={HTTP.defaults.baseURL}
+        title={t('advanced.settings.apiBaseUrl.label')}
+        value={settingsStore.apiBaseUrl}
+        onConfirm={(value) => useSettingsStore.setState({ apiBaseUrl: value })}
+      />
+      <TextFieldBottomSheet
+        ref={pushNotificationsTokenBottomSheetRef}
+        description={t('advanced.settings.pushNotificationsToken.description')}
+        title={t('advanced.settings.pushNotificationsToken.label')}
+        value={notificationsStore.expoPushToken}
+        onConfirm={(value) => useNotificationStore.setState({ expoPushToken: value })}
+      />
+      <TextFieldBottomSheet
+        ref={accessTokenBottomSheetRef}
+        description={t('advanced.settings.accessToken.description')}
+        title={t('advanced.settings.accessToken.label')}
+        value={authStore.accessToken}
+        onConfirm={(value) => useAuthStore.setState({ accessToken: value })}
+      />
+      <TextFieldBottomSheet
+        ref={refreshTokenBottomSheetRef}
+        description={t('advanced.settings.refreshToken.description')}
+        title={t('advanced.settings.refreshToken.label')}
+        value={authStore.refreshToken}
+        onConfirm={(value) => useAuthStore.setState({ refreshToken: value })}
+      />
     </ServiceLayout>
   );
 };

@@ -1,8 +1,8 @@
 diff --git a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetView.mm b/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetView.mm
-index f7e4c00..9b69210 100644
+index fad9be3..9ecbe84 100644
 --- a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetView.mm
 +++ b/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetView.mm
-@@ -396,6 +396,10 @@ static void TrueSheetRunAfterTransition(UIViewController *controller, dispatch_b
+@@ -443,6 +443,10 @@ static void TrueSheetRunAfterTransition(UIViewController *controller, dispatch_b
        // measure before the sheet presents (parity with Android).
        UIWindow *window = [WindowUtil keyWindow];
        size = window ? window.bounds.size : UIScreen.mainScreen.bounds.size;
@@ -14,14 +14,14 @@ index f7e4c00..9b69210 100644
      [self viewControllerDidChangeSize:size];
    }
 diff --git a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm b/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm
-index 934afe4..ce23302 100644
+index edb33ae..40ce600 100644
 --- a/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm
 +++ b/node_modules/@lodev09/react-native-true-sheet/ios/TrueSheetViewController.mm
-@@ -317,6 +317,15 @@ static BOOL TrueSheetIsPhoneIdiom(void) {
+@@ -314,6 +314,15 @@ static BOOL TrueSheetIsPhoneIdiom(void) {
      return 0;
    }
  
-+  UIWindow *window = [WindowUtil keyWindow];
++  UIWindow *window = self.hostWindow ?: [WindowUtil keyWindow];
 +
 +  // Regular width + height window (unfolded foldable) floats the sheet like an iPad form sheet: no inset
 +  // added by UIKit. Window traits, since the sheet's own turn compact once it's narrowed to maxContentWidth.
@@ -33,11 +33,3 @@ index 934afe4..ce23302 100644
    // Floating sheets (iOS 26+) get no bottom inset
    if (@available(iOS 26.0, *)) {
      if (height <= TrueSheetFloatingDetentMaxHeight) {
-@@ -324,7 +333,6 @@ static BOOL TrueSheetIsPhoneIdiom(void) {
-     }
-   }
- 
--  UIWindow *window = [WindowUtil keyWindow];
-   return window ? window.safeAreaInsets.bottom : 0;
- }
- 

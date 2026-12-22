@@ -79,14 +79,18 @@ export const getMemberActivity = async (
 
 export interface ApiMemberSubscription {
   _id: string;
+  memberId: string;
   started: string;
   ended: string;
+  durationInDays: number;
   purchased: string;
   amount: number;
+  dailyAmount: number; // price / days of the subscription
+  amountPerAttendance: number | null; // price / attendance
   orderReference?: string;
   current: boolean;
-  activityCount: number; // days attended
-  attendanceCount: number; // number of attendances
+  attendance: number; // time on site (half day = 0.5)
+  visits: number; // number of visits
   savingsOverTickets: number; // amount saved over buying tickets
 }
 
@@ -106,9 +110,11 @@ export const getMemberSubscriptions = async (
 
 export interface ApiMemberTicket {
   _id: string;
+  memberId: string;
   purchased: string;
   amount: number;
   count: number;
+  unitAmount: number;
   orderReference?: string;
 }
 
@@ -118,6 +124,8 @@ export const getMemberTickets = async (memberId: string): Promise<ApiMemberTicke
 
 export interface ApiMemberMembership {
   _id: string;
+  memberId: string;
+  orderReference?: string;
   membershipStart: string;
   membershipEnd: string;
   purchased: string;
@@ -263,6 +271,80 @@ export const restoreMemberMessage = async (
   messageId: string,
 ): Promise<ApiMessage> => {
   return HTTP.put(`/api/members/${memberId}/messages/${messageId}/unarchive`).then(
+    ({ data }) => data,
+  );
+};
+
+export interface ApiAnalyticsPeriod {
+  from: string;
+  to: string;
+}
+
+type ApiAttendanceCount = {
+  attendanceCount: number;
+  visitsCount: number;
+};
+
+type ApiOrdersCount = {
+  amount: number;
+  count: number;
+  quantity: number;
+};
+
+type ApiOrdersBucket = ApiOrdersCount & {
+  tickets: ApiOrdersCount;
+  subscriptions: ApiOrdersCount;
+};
+
+type ApiContributionBucket = {
+  amount: number;
+  tickets: { count: number; amount: number };
+  debt: { count: number; amount: number };
+  subscriptions: { count: number; days: number; amount: number; attendanceCount: number };
+};
+
+export interface ApiMemberAttendanceAnalytics extends ApiAnalyticsPeriod, ApiAttendanceCount {
+  byWeek: (ApiAttendanceCount & { week: string })[];
+  byMonth: (ApiAttendanceCount & { month: string })[];
+  byYear: (ApiAttendanceCount & { year: string })[];
+  byWeekday: (ApiAttendanceCount & { weekday: number })[];
+}
+
+export interface ApiMemberUsageAnalytics extends ApiAnalyticsPeriod {
+  orders: ApiOrdersBucket & {
+    byWeek: (ApiOrdersBucket & { week: string })[];
+    byMonth: (ApiOrdersBucket & { month: string })[];
+    byYear: (ApiOrdersBucket & { year: string })[];
+  };
+  contribution: ApiContributionBucket & {
+    byWeek: (ApiContributionBucket & { week: string })[];
+    byMonth: (ApiContributionBucket & { month: string })[];
+    byYear: (ApiContributionBucket & { year: string })[];
+  };
+  attendanceCount: number;
+  averageContributionPerDay: number | null;
+  receivedValue: number;
+  ticketPrice: number;
+  comparison: {
+    allTickets: { amount: number; tickets: number };
+    allSubscriptions: { amount: number; subscriptions: number };
+  };
+}
+
+export const getMemberAttendanceAnalytics = async (
+  memberId: string,
+  period: ApiAnalyticsPeriod,
+): Promise<ApiMemberAttendanceAnalytics> => {
+  return HTTP.get(`/api/members/${memberId}/analytics/attendance`, { params: period }).then(
+    ({ data }) => data,
+  );
+};
+
+export const getMemberUsageAnalytics = async (
+  memberId: string,
+  period: ApiAnalyticsPeriod,
+): Promise<ApiMemberUsageAnalytics> => {
+  return HTTP.get(`/api/members/${memberId}/analytics/usage`, { params: period }).then(
     ({ data }) => data,
   );
 };

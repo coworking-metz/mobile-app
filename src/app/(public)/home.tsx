@@ -20,11 +20,13 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
 import tw, { useDeviceContext } from 'twrnc';
+import { DEFAULT_PRESET } from '@/components/Analytics/period';
 import { AppBottomSheetRef } from '@/components/AppBottomSheet';
 import AppIconButton from '@/components/AppIconButton';
 import AppPressable from '@/components/AppPressable';
 import AppText from '@/components/AppText';
 import FetchBadge from '@/components/FetchBadge';
+import AttendanceCard from '@/components/Home/AttendanceCard';
 import AttendanceCount from '@/components/Home/AttendanceCount';
 import BalanceBottomSheet from '@/components/Home/BalanceBottomSheet';
 import BalanceCard from '@/components/Home/BalanceCard';
@@ -473,6 +475,21 @@ export default function HomeScreen() {
               subscription={currentSubscription}
             />
           </AppPressable>
+          {authStore.user?.id && (
+            <Link
+              asChild
+              href={{
+                pathname: '/analytics/attendance/[memberId]',
+                params: {
+                  memberId: authStore.user.id,
+                  preset: DEFAULT_PRESET,
+                },
+              }}>
+              <AppPressable style={tw`flex flex-row items-stretch`}>
+                <AttendanceCard style={tw`min-h-[9.5rem] min-w-32`} />
+              </AppPressable>
+            </Link>
+          )}
           <AppPressable
             style={tw`flex flex-row items-stretch`}
             onPress={() => membershipBottomSheetRef.current?.open()}>

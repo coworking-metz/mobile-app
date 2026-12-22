@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+### Added
+
+- Analytics.
+
 ### Changed
 
 - (Android) Use BLE intent scanning instead of foreground.
+- Change text input inside a bottom sheet in advanced settings screen.
 
 ## [2026.12.4] - 2026-12-09
 

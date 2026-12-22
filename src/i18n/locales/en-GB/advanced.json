@@ -27,6 +27,7 @@
   },
   "settings": {
     "accessToken": {
+      "description": "Authenticates requests sent to the API, valid for a short time.",
       "label": "Access token"
     },
     "apiBaseUrl": {
@@ -52,9 +53,11 @@
       "label": "Skip introduction at launch"
     },
     "pushNotificationsToken": {
+      "description": "Identifies this device to the push notifications service.",
       "label": "Push notifications token"
     },
     "refreshToken": {
+      "description": "Used to get a new access token when the current one expires.",
       "label": "Refresh token"
     },
     "title": "In-app settings",
