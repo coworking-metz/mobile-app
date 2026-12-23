@@ -55,9 +55,9 @@ export const getPresetWindow = (
   const today = dayjs().format(DATE_FORMAT);
   const [amount, unit] = PRESET_DURATION[preset];
   const end = to > today ? today : to;
-  const from = dayjs(end).subtract(amount, unit).add(1, 'day').format(DATE_FORMAT);
+  const from = dayjs(end).subtract(amount, unit).format(DATE_FORMAT);
   if (from >= first) return { from, to: end };
-  const extended = dayjs(first).add(amount, unit).subtract(1, 'day').format(DATE_FORMAT);
+  const extended = dayjs(first).add(amount, unit).format(DATE_FORMAT);
   return { from: first, to: extended > today ? today : extended };
 };
 
