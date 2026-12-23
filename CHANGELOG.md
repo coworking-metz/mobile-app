@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Keep user logged in on background fetch fail.
+- Use same analytics period as profile activity.
 
 ## [2026.12.5] - 2026-12-22
 
