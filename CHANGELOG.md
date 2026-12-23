@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+### Changed
+
+- (Android) Allow switching from BLE intent scanning back to foreground scanning in the gate unlock options.
+
 ### Fixed
 
 - Keep user logged in on background fetch fail.

@@ -10,7 +10,7 @@ import React, {
   useState,
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import ReadMore from 'react-native-read-more-text';
 import Animated, { FadeIn, FadeOut, type CSSAnimationProperties } from 'react-native-reanimated';
 import tw from 'twrnc';
@@ -70,6 +70,9 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
   const disclose = useBeaconDisclosure();
   const withGateUnlockOnApproachNotification = useSettingsStore(
     (state) => state.withGateUnlockOnApproachNotification,
+  );
+  const withGateUnlockForegroundScanning = useSettingsStore(
+    (state) => state.withGateUnlockForegroundScanning,
   );
   const isInBeaconRange = useUnlockGateStore(
     (state) => withGateUnlockOnApproach && state.lastRegionState === 'inside',
@@ -274,6 +277,19 @@ const UnlockGateOptionsBottomSheet: ForwardRefRenderFunction<
         style={tw`mt-3 px-0`}
       />
       <CommutingModeSegmentedControl />
+      {Platform.OS === 'android' && (
+        <ServiceRow
+          description={t('settings.home.unlockGateOptions.beacon.foregroundScanning.description')}
+          label={t('settings.home.unlockGateOptions.beacon.foregroundScanning.label')}
+          style={tw`mt-3 px-0`}>
+          <AppSwitch
+            value={withGateUnlockForegroundScanning}
+            onValueChange={(value) =>
+              useSettingsStore.setState({ withGateUnlockForegroundScanning: value })
+            }
+          />
+        </ServiceRow>
+      )}
       <ServiceRow
         description={t('settings.home.unlockGateOptions.beacon.notify.description')}
         label={t('settings.home.unlockGateOptions.beacon.notify.label')}
