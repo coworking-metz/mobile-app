@@ -313,13 +313,38 @@ const applySetting = async (enabled: boolean): Promise<void> => {
     const Beacon = await ensureBeaconInitialized();
     beaconLogger.info(`Environment: ${JSON.stringify(await Beacon.getEnvironmentState())}`);
     if (enabled && Platform.OS === 'android' && (await Beacon.checkPermissions())) {
-      Beacon.configure({ intentScanning: true });
+      Beacon.configure(
+        useSettingsStore.getState().withGateUnlockForegroundScanning
+          ? {
+              intentScanning: false,
+              foregroundService: true,
+              betweenScanPeriod: 0,
+              foregroundServiceNotification: {
+                title: i18n.t('home.unlockGate.handsfree.onScanning.title'),
+                text: i18n.t('home.unlockGate.handsfree.onScanning.description'),
+              },
+            }
+          : { intentScanning: true, foregroundService: false },
+      );
     }
     applyMonitoringState(Beacon, enabled);
   } catch (error) {
     // Can run before Sentry/error boundaries exist — log and swallow instead of crashing.
     beaconLogger.error('bootstrap failed', error);
   }
+};
+
+const restartMonitoring = async (): Promise<void> => {
+  try {
+    const Beacon = await ensureBeaconInitialized();
+    if (lastAppliedRegion) {
+      await Beacon.stopMonitoring(lastAppliedRegion);
+      lastAppliedRegion = null;
+    }
+  } catch (error) {
+    beaconLogger.error('Beacon.stopMonitoring failed', error);
+  }
+  await applySetting(true);
 };
 
 export const bootBeacon = async (): Promise<void> => {
@@ -341,6 +366,15 @@ export const bootBeacon = async (): Promise<void> => {
   useSettingsStore.subscribe(
     (state) => state.withGateUnlockOnApproach,
     (enabled) => void applySetting(enabled),
+  );
+
+  useSettingsStore.subscribe(
+    (state) => state.withGateUnlockForegroundScanning,
+    () => {
+      if (useSettingsStore.getState().withGateUnlockOnApproach) {
+        void restartMonitoring();
+      }
+    },
   );
 
   // Reacts to a fresh beacon config from the backend (see

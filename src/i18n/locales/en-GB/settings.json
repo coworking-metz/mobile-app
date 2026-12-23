@@ -33,6 +33,10 @@
           "description": "This app collects location data to unlock the gate automatically when you arrive, even when the app is closed or not in use. It also uses Bluetooth to detect the nearby gate.\n\nYour location is processed on your phone only: it is never sent to our servers or shared.\n\nYou can revoke this choice at any time in the <0>privacy</0> settings.",
           "title": "Background location"
         },
+        "foregroundScanning": {
+          "description": "detects the gate faster, but uses more battery and shows a persistent notification",
+          "label": "Continuous scan"
+        },
         "hint": "on approach",
         "inRange": "Nearby",
         "label": "Hands-free unlock",

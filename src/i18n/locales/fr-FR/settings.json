@@ -33,6 +33,10 @@
           "description": "Cette application collecte des données de localisation pour déverrouiller automatiquement le portail à votre arrivée, même lorsque l'application est fermée ou n'est pas utilisée. Elle utilise aussi le Bluetooth pour détecter le portail à proximité.\n\nVotre position est traitée uniquement sur votre téléphone : elle n'est jamais envoyée à nos serveurs ni partagée.\n\nVous pouvez révoquer ce choix à tout moment dans les réglages de <0>confidentialité</0>.",
           "title": "Localisation en arrière-plan"
         },
+        "foregroundScanning": {
+          "description": "détecte le portail plus rapidement, mais consomme plus de batterie et affiche une notification permanente",
+          "label": "Recherche continue"
+        },
         "hint": "à l'approche",
         "inRange": "À proximité",
         "label": "Déverrouiller automatiquement",
