@@ -8,6 +8,7 @@ import * as Sentry from '@sentry/react-native';
 import { AxiosError } from 'axios';
 import dayjs from 'dayjs';
 import { jwtDecode } from 'jwt-decode';
+import { AppState } from 'react-native';
 import { toast } from 'sonner-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist, subscribeWithSelector } from 'zustand/middleware';
@@ -218,5 +219,15 @@ const unsubscribe = useSettingsStore.subscribe(
   },
   { fireImmediately: true },
 );
+
+AppState.addEventListener('change', (nextAppState) => {
+  if (
+    nextAppState === 'active' &&
+    useSettingsStore.getState().hydrated &&
+    !useAuthStore.getState().hydrated
+  ) {
+    useAuthStore.persist.rehydrate();
+  }
+});
 
 export default useAuthStore;
