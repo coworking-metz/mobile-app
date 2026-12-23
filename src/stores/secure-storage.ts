@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/react-native';
 import * as SecureStore from 'expo-secure-store';
+import { AppState } from 'react-native';
 import { type StateStorage } from 'zustand/middleware';
 import { log } from '@/helpers/logger';
 
@@ -8,7 +9,9 @@ const RETRIEVE_ATTEMPTS_LIMIT = 3;
 
 const setSecureItem = async (name: string, value: string): Promise<void> => {
   try {
-    await SecureStore.setItemAsync(name, value);
+    await SecureStore.setItemAsync(name, value, {
+      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
+    });
   } catch (error) {
     Sentry.captureException(error);
   }
@@ -40,6 +43,9 @@ const retrieveSecureItem = async (name: string): Promise<string | null> => {
   Sentry.captureMessage(`Unable to retrieve ${name} from secure storage`, {
     level: 'error',
   });
+  if (AppState.currentState !== 'active') {
+    throw new Error(`Unable to retrieve ${name} from secure storage while in background`);
+  }
   await deleteSecureItem(name);
   return null;
 };
