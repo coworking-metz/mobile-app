@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+## [2026.12.6] - 2026-12-26
+
 ### Added
 
 - Links to analytics on subscription and membership bottom sheet.
@@ -684,7 +686,8 @@ Initial release with the following features:
 - services like opening the gate,
 - user attendance history.
 
-[unreleased]: https://github.com/coworking-metz/mobile-app/compare/2026.12.5...main
+[unreleased]: https://github.com/coworking-metz/mobile-app/compare/2026.12.6...main
+[2026.12.6]: https://github.com/coworking-metz/mobile-app/compare/2026.12.5...2026.12.6
 [2026.12.5]: https://github.com/coworking-metz/mobile-app/compare/2026.12.4...2026.12.5
 [2026.12.4]: https://github.com/coworking-metz/mobile-app/compare/2026.12.3...2026.12.4
 [2026.12.3]: https://github.com/coworking-metz/mobile-app/compare/2026.12.2...2026.12.3
