@@ -1,5 +1,11 @@
 # Agent instructions
 
+Follow the UI conventions in `DESIGN.md`.
+
+## Feedback
+
+- When the user corrects or comments on your work, turn every remark that applies beyond the task at hand into a rule: UI and visual conventions (layout, spacing, colors, components, interactions, accessibility) in `DESIGN.md`, anything else (code style, architecture, tooling, workflow) in `AGENTS.md`. Update an existing rule rather than adding a near-duplicate, write it as a general directive with a pointer to an example in the codebase, and mention the change in your answer.
+
 ## Components
 
 - Don't factor small pieces of UI into helper components (e.g. a `SummaryNumber` wrapping an `AppText`). Copy the `AppText` (or other element) inline wherever it is needed.
