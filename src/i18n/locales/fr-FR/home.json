@@ -46,6 +46,14 @@
     }
   },
   "people": {
+    "alone": [
+      "L'espace de travail rien que pour vous",
+      "Les lieux sont à vous",
+      "Premier arrivé, premier servi",
+      "Profitez du calme",
+      "Vous avez l'embarras du choix",
+      "Vous êtes seul sur place"
+    ],
     "capacity": " sur {{total}}",
     "onFetch": {
       "fail": "Impossible d'actualiser l'occupation\u00A0actuelle"
@@ -241,13 +249,13 @@
       "onFail": {
         "title": "Échec du déverrouillage automatique"
       },
-      "onUnlocked": {
-        "description": "pendant {{duration}}",
-        "title": "Portail déverrouillé"
-      },
       "onScanning": {
         "description": "Recherche du beacon du portail",
         "title": "Déverrouillage automatique activé"
+      },
+      "onUnlocked": {
+        "description": "pendant {{duration}}",
+        "title": "Portail déverrouillé"
       }
     },
     "label": {

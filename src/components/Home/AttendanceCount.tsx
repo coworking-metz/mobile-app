@@ -83,13 +83,17 @@ const AttendanceCount = ({
     return `+${(count.value - (MAX_MEMBERS_PICTURES - 1)).toFixed(0)}`;
   }, [count]);
 
+  const isAlone = currentMembers?.length === 1 && !!user?.id && currentMembers[0]._id === user.id;
+
   const attendanceText = useMemo(() => {
-    const text = t('home.people.present', {
-      count: currentMembers?.length ?? 0,
-      returnObjects: true,
-    });
+    const text = isAlone
+      ? t('home.people.alone', { returnObjects: true })
+      : t('home.people.present', {
+          count: currentMembers?.length ?? 0,
+          returnObjects: true,
+        });
     return Array.isArray(text) ? sample(text) : text;
-  }, [t, currentMembers?.length, currentMembersUpdatedAt]);
+  }, [t, isAlone, currentMembers?.length, currentMembersUpdatedAt]);
 
   return (
     <View style={[tw`flex h-32 w-full flex-col justify-end`, style]}>
