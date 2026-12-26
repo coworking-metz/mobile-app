@@ -1,6 +1,6 @@
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { FlashList } from '@shopify/flash-list';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { Link } from 'expo-router';
 import { isNil } from 'lodash';
@@ -50,7 +50,8 @@ const SubscriptionBottomSheet: ForwardRefRenderFunction<
 > = ({ currentSubscription, style, onClose }, forwardedRef) => {
   const { t } = useTranslation();
   const authStore = useAuthStore();
-  const memberId = authStore.user?.id;
+  const queryClient = useQueryClient();
+  const memberId = useMemo(() => authStore.user?.id, [authStore.user?.id]);
   const hasNavigatedToShop = useRef(false);
   const activeSince = useAppState();
   const [carouselWidth, setCarouselWidth] = useState<number>(0);
@@ -60,28 +61,27 @@ const SubscriptionBottomSheet: ForwardRefRenderFunction<
   const {
     isFetching: isFetchingSubscriptions,
     isPending: isPendingSubscriptions,
-    isEnabled: areSubscriptionsEnabled,
     data: subscriptions,
     refetch: refetchSubscriptions,
     error: subscriptionsError,
   } = useQuery({
-    queryKey: authStore.user?.id ? membersQueryKeys.subscriptionsById(authStore.user.id) : [],
+    queryKey: memberId ? membersQueryKeys.subscriptionsById(memberId) : [],
     queryFn: () => {
-      if (authStore.user?.id) {
-        return getMemberSubscriptions(authStore.user.id);
+      if (memberId) {
+        return getMemberSubscriptions(memberId);
       }
       throw new Error(t('account.profile.onFetch.missing'));
     },
-    enabled: !isNil(authStore.user?.id),
+    enabled: !isNil(memberId),
     select: (data) => [...data].sort((a, b) => dayjs(a.started).diff(b.started)),
   });
 
   useEffect(() => {
-    if (areSubscriptionsEnabled && hasNavigatedToShop.current) {
+    if (memberId && hasNavigatedToShop.current) {
       hasNavigatedToShop.current = false;
-      refetchSubscriptions();
+      queryClient.invalidateQueries({ queryKey: membersQueryKeys.byId(memberId) });
     }
-  }, [areSubscriptionsEnabled, activeSince]);
+  }, [memberId, activeSince]);
 
   const onHorizontalScroll = useAnimatedScrollHandler(
     {
