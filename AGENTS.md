@@ -29,6 +29,8 @@ Follow the UI conventions in `DESIGN.md`.
 
   with `"days_other": "<0>{{value}}</0> journées"`.
 
+- In new copy, call the place the workspace (« espace de travail » in French), not « Poulailler », as in `home.people.alone` (`src/i18n/locales/*/home.json`).
+
 ## Comments
 
 - Don't add comments to the code.

@@ -42,6 +42,14 @@
     }
   },
   "people": {
+    "alone": [
+      "Enjoy the quiet",
+      "First come, first served",
+      "Take your pick of desks",
+      "The place is all yours",
+      "The workspace all to yourself",
+      "You're alone on site"
+    ],
     "capacity": " out of {{total}}",
     "onFetch": {
       "fail": "Unable to fetch\u00A0attendance"
@@ -231,13 +239,13 @@
       "onFail": {
         "title": "Hands-free unlock failed"
       },
-      "onUnlocked": {
-        "description": "for {{duration}}",
-        "title": "Gate unlocked"
-      },
       "onScanning": {
         "description": "Looking for the gate beacon",
         "title": "Hands-free unlock enabled"
+      },
+      "onUnlocked": {
+        "description": "for {{duration}}",
+        "title": "Gate unlocked"
       }
     },
     "label": {
