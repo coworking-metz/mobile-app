@@ -34,6 +34,7 @@ const ServiceRow: ForwardRefRenderFunction<typeof TouchableHighlight, ServiceRow
     selected = false,
     withBottomDivider = false,
     onPress,
+    role,
     style,
   },
   ref,
@@ -45,6 +46,7 @@ const ServiceRow: ForwardRefRenderFunction<typeof TouchableHighlight, ServiceRow
     <TouchableHighlight
       ref={ref as never}
       disabled={disabled || loading || !onPress}
+      role={role}
       style={[
         tw`flex flex-col rounded-2xl px-2`,
         selected && tw`bg-gray-200/75 dark:bg-zinc-800/75`,

@@ -1,3 +1,4 @@
+import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { FlashList } from '@shopify/flash-list';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
@@ -29,6 +30,7 @@ import ServiceRow from '@/components/Layout/ServiceRow';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
 import useAppState from '@/helpers/app-state';
 import { formatAmount } from '@/helpers/currency';
+import { DATE_FORMAT } from '@/helpers/date';
 import { isSilentError } from '@/helpers/error';
 import i18n from '@/i18n';
 import { getMemberSubscriptions, type ApiMemberSubscription } from '@/services/api/members';
@@ -48,6 +50,7 @@ const SubscriptionBottomSheet: ForwardRefRenderFunction<
 > = ({ currentSubscription, style, onClose }, forwardedRef) => {
   const { t } = useTranslation();
   const authStore = useAuthStore();
+  const memberId = authStore.user?.id;
   const hasNavigatedToShop = useRef(false);
   const activeSince = useAppState();
   const [carouselWidth, setCarouselWidth] = useState<number>(0);
@@ -129,7 +132,7 @@ const SubscriptionBottomSheet: ForwardRefRenderFunction<
         onLayout={({ nativeEvent }: LayoutChangeEvent) =>
           setCarouselWidth(nativeEvent.layout.width)
         }>
-        {hasMounted && subscriptions?.length ? (
+        {hasMounted && memberId && subscriptions?.length ? (
           <AnimatedFlashList
             horizontal
             data={subscriptions}
@@ -139,8 +142,9 @@ const SubscriptionBottomSheet: ForwardRefRenderFunction<
             renderItem={({ item }) => (
               <SubscriptionItem
                 loading={isFetchingSubscriptions}
+                memberId={memberId}
                 pending={isPendingSubscriptions}
-                style={tw.style(`px-6`, { width: carouselWidth })}
+                style={tw.style(`px-3`, { width: carouselWidth })}
                 subscription={item}
               />
             )}
@@ -199,11 +203,13 @@ const SubscriptionBottomSheet: ForwardRefRenderFunction<
 
 const SubscriptionItem = ({
   subscription,
+  memberId,
   loading,
   pending,
   style,
 }: {
   subscription: ApiMemberSubscription;
+  memberId: string;
   loading?: boolean;
   pending?: boolean;
   style?: ViewStyle;
@@ -237,30 +243,40 @@ const SubscriptionItem = ({
 
   return (
     <View style={[tw`flex flex-col`, style]}>
-      <SectionTitle loading={loading} style={tw`mt-1`} title={header} />
-      <ServiceRow
-        withBottomDivider
-        label={t('home.profile.subscription.period.label')}
-        style={tw`w-full px-0`}>
-        {pending ? (
-          <LoadingSkeleton height={24} width={128} />
-        ) : (
-          <AppText
-            numberOfLines={2}
-            style={tw`text-right text-sm font-normal text-slate-500 dark:text-neutral-500`}>
-            {t('home.profile.subscription.period.value', {
-              started: dayjs(subscription.started).format('dddd ll'),
-              ended: dayjs(subscription.ended).format('dddd ll'),
-            })}
-          </AppText>
-        )}
-      </ServiceRow>
+      <SectionTitle loading={loading} style={tw`mx-3 mt-1`} title={header} />
+      <Link
+        asChild
+        href={{
+          pathname: '/analytics/attendance/[memberId]',
+          params: {
+            memberId,
+            from: dayjs(subscription.started).format(DATE_FORMAT),
+            to: dayjs(subscription.ended).format(DATE_FORMAT),
+          },
+        }}
+        onPress={() => void TrueSheet.dismissAll()}>
+        <ServiceRow
+          withBottomDivider
+          label={t('home.profile.subscription.period.label')}
+          style={tw`px-3`}>
+          {pending ? (
+            <LoadingSkeleton height={24} width={128} />
+          ) : (
+            <AppText numberOfLines={2} style={tw`text-right text-sm font-normal text-amber-500`}>
+              {t('home.profile.subscription.period.value', {
+                started: dayjs(subscription.started).format('dddd ll'),
+                ended: dayjs(subscription.ended).format('dddd ll'),
+              })}
+            </AppText>
+          )}
+        </ServiceRow>
+      </Link>
 
       <ServiceRow
         withBottomDivider
         description={t('home.profile.subscription.attendance.description')}
         label={t('home.profile.subscription.attendance.label')}
-        style={tw`w-full px-0`}>
+        style={tw`px-3`}>
         {pending ? (
           <LoadingSkeleton height={24} width={64} />
         ) : (
@@ -285,7 +301,7 @@ const SubscriptionItem = ({
         withBottomDivider
         description={t('home.profile.subscription.activity.description')}
         label={t('home.profile.subscription.activity.label')}
-        style={tw`w-full px-0`}>
+        style={tw`px-3`}>
         {pending ? (
           <LoadingSkeleton height={24} width={96} />
         ) : (
@@ -309,7 +325,7 @@ const SubscriptionItem = ({
       <ServiceRow
         description={t('home.profile.subscription.savings.description')}
         label={t('home.profile.subscription.savings.label')}
-        style={tw`w-full px-0`}>
+        style={tw`px-3`}>
         {pending ? (
           <LoadingSkeleton height={24} width={80} />
         ) : subscription.savingsOverTickets > 0 ? (

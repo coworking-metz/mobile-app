@@ -1,3 +1,4 @@
+import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { Link } from 'expo-router';
@@ -77,8 +78,8 @@ const MembershipBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBott
   }, [activeSince]);
 
   return (
-    <AppBottomSheet ref={forwardedRef} style={[tw`p-6`, style]} onClose={onClose}>
-      <View style={tw`flex h-40 items-center justify-center overflow-visible`}>
+    <AppBottomSheet ref={forwardedRef} style={[tw`px-3 py-6`, style]} onClose={onClose}>
+      <View style={tw`mx-3 flex h-40 items-center justify-center overflow-visible`}>
         <MembershipFormAnimation
           active={profile?.activeUser && profile?.membershipOk}
           style={tw`h-56 w-full`}
@@ -86,18 +87,18 @@ const MembershipBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBott
         />
       </View>
       <AppText
-        style={tw`mt-4 text-center text-xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}>
+        style={tw`mx-3 mt-4 text-center text-xl font-bold tracking-tight text-slate-900 dark:text-gray-200`}>
         {t('home.profile.membership.title')}
       </AppText>
       <AppText
-        style={tw`mt-4 w-full text-left text-base font-normal text-slate-500 dark:text-neutral-500`}>
+        style={tw`mx-3 mt-4 text-left text-base font-normal text-slate-500 dark:text-neutral-500`}>
         {t('home.profile.membership.description')}
       </AppText>
 
       <ServiceRow
         withBottomDivider
         label={t('home.profile.membership.status.label')}
-        style={tw`w-full px-0`}
+        style={tw`px-3`}
         {...(firstMembership &&
           dayjs(firstMembership.membershipStart).year() !== profile?.lastMembership && {
             description: t('home.profile.membership.since', {
@@ -129,33 +130,36 @@ const MembershipBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBott
         )}
       </ServiceRow>
 
-      <ServiceRow
-        withBottomDivider
-        description={t('home.profile.membership.activity.description')}
-        label={t('home.profile.membership.activity.label')}
-        style={tw`w-full px-0`}>
-        {isProfileQueryEnabled && isPendingProfile ? (
-          <LoadingSkeleton height={24} width={128} />
-        ) : (
-          <Trans
-            components={[
-              <AppText
-                key="emphasis"
-                numberOfLines={1}
-                style={tw`font-semibold text-slate-900 dark:text-gray-200`}
-              />,
-            ]}
-            defaults={t('home.profile.membership.activity.days', {
-              count: profile?.activity ?? 0,
-            })}
-            numberOfLines={1}
-            parent={AppText}
-            style={tw`text-right text-base font-normal text-slate-500 dark:text-neutral-500`}
-          />
-        )}
-      </ServiceRow>
+      <Link
+        asChild
+        disabled={!authStore.user?.id}
+        href={{
+          pathname: '/analytics/attendance/[memberId]',
+          params: { memberId: authStore.user?.id ?? '', preset: '6M' },
+        }}
+        onPress={() => void TrueSheet.dismissAll()}>
+        <ServiceRow
+          withBottomDivider
+          description={t('home.profile.membership.activity.description')}
+          label={t('home.profile.membership.activity.label')}
+          style={tw`px-3`}>
+          {isProfileQueryEnabled && isPendingProfile ? (
+            <LoadingSkeleton height={24} width={128} />
+          ) : (
+            <Trans
+              components={[<AppText key="emphasis" numberOfLines={1} style={tw`font-semibold`} />]}
+              defaults={t('home.profile.membership.activity.days', {
+                count: profile?.activity ?? 0,
+              })}
+              numberOfLines={1}
+              parent={AppText}
+              style={tw`text-right text-base font-normal text-amber-500`}
+            />
+          )}
+        </ServiceRow>
+      </Link>
 
-      <ServiceRow label={t('home.profile.membership.grade.label')} style={tw`w-full px-0`}>
+      <ServiceRow label={t('home.profile.membership.grade.label')} style={tw`px-3`}>
         {isProfileQueryEnabled && isPendingProfile ? (
           <LoadingSkeleton height={24} width={128} />
         ) : (
@@ -174,7 +178,7 @@ const MembershipBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBott
         <ErrorChip
           error={profileError}
           label={t('home.profile.onFetch.fail')}
-          style={tw`mb-4 mt-1 self-start`}
+          style={tw`mx-3 mb-4 mt-1 self-start`}
           onRetry={refetchProfile}
         />
       ) : null}
@@ -194,28 +198,34 @@ const MembershipBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBott
                 ? tw.color('gray-400')
                 : tw.color('gray-700')
           }
+          style={tw`mx-3`}
         />
       ) : profile?.membershipOk === false ? (
         <>
-          <AppAlert description={t('home.profile.membership.required')} type="warning" />
+          <AppAlert
+            description={t('home.profile.membership.required')}
+            style={tw`mx-3`}
+            type="warning"
+          />
 
-          <Link
-            asChild
-            href={`${WORDPRESS_BASE_URL}/boutique/carte-adherent/`}
-            style={tw`mt-5`}
-            onPress={() => {
-              hasNavigatedToShop.current = true;
-            }}>
-            <AppRoundedButton
-              label={
-                profile?.lastMembership
-                  ? t('home.profile.membership.renew', { year: dayjs().year() })
-                  : t('home.profile.membership.get', { year: dayjs().year() })
-              }
-              style={tw`w-full max-w-sm self-center`}
-              suffixIcon="open-in-new"
-            />
-          </Link>
+          <View style={tw`mx-3 mt-5`}>
+            <Link
+              asChild
+              href={`${WORDPRESS_BASE_URL}/boutique/carte-adherent/`}
+              onPress={() => {
+                hasNavigatedToShop.current = true;
+              }}>
+              <AppRoundedButton
+                label={
+                  profile?.lastMembership
+                    ? t('home.profile.membership.renew', { year: dayjs().year() })
+                    : t('home.profile.membership.get', { year: dayjs().year() })
+                }
+                style={tw`w-full max-w-sm self-center`}
+                suffixIcon="open-in-new"
+              />
+            </Link>
+          </View>
         </>
       ) : null}
     </AppBottomSheet>
