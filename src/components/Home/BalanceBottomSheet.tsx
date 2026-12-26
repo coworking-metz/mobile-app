@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'expo-router';
 import { isNil } from 'lodash';
 import React, { forwardRef, ForwardRefRenderFunction, useEffect, useMemo, useRef } from 'react';
@@ -34,8 +34,10 @@ const BalanceBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBottomS
 ) => {
   const { t } = useTranslation();
   const authStore = useAuthStore();
+  const queryClient = useQueryClient();
   const hasNavigatedToShop = useRef(false);
   const activeSince = useAppState();
+  const memberId = useMemo(() => authStore.user?.id, [authStore.user?.id]);
 
   const {
     isPending: isPendingProfile,
@@ -43,14 +45,14 @@ const BalanceBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBottomS
     refetch: refetchProfile,
     isEnabled: isProfileQueryEnabled,
   } = useQuery<ApiMemberProfile>({
-    queryKey: authStore.user?.id ? membersQueryKeys.profileById(authStore.user?.id) : [],
+    queryKey: memberId ? membersQueryKeys.profileById(memberId) : [],
     queryFn: ({ queryKey: [_, userId] }) => {
       if (userId) {
         return getMemberProfile(userId as string);
       }
       throw new Error(t('account.profile.onFetch.missing'));
     },
-    enabled: !!authStore.user?.id,
+    enabled: !!memberId,
   });
 
   const {
@@ -58,9 +60,8 @@ const BalanceBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBottomS
     isFetching: isFetchingTicketsOrders,
     error: ticketsOrdersError,
     refetch: refetchTicketsOrders,
-    isEnabled: isTicketsOrdersQueryEnabled,
   } = useQuery({
-    queryKey: authStore.user?.id ? membersQueryKeys.ticketsById(authStore.user?.id) : [],
+    queryKey: memberId ? membersQueryKeys.ticketsById(memberId) : [],
     queryFn: ({ queryKey: [_, userId] }) => {
       if (userId) {
         return getMemberTickets(userId);
@@ -68,16 +69,15 @@ const BalanceBottomSheet: ForwardRefRenderFunction<AppBottomSheetRef, AppBottomS
       throw new Error(t('account.profile.onFetch.missing'));
     },
     refetchOnMount: false,
-    enabled: !!authStore.user?.id,
+    enabled: !!memberId,
   });
 
   useEffect(() => {
-    if (hasNavigatedToShop.current) {
+    if (memberId && hasNavigatedToShop.current) {
       hasNavigatedToShop.current = false;
-      if (isProfileQueryEnabled) refetchProfile();
-      if (isTicketsOrdersQueryEnabled) refetchTicketsOrders();
+      queryClient.invalidateQueries({ queryKey: membersQueryKeys.byId(memberId) });
     }
-  }, [activeSince]);
+  }, [memberId, activeSince]);
 
   const orderedCount = useMemo(() => {
     return ticketsOrders?.reduce((acc, order) => acc + order.count, 0) ?? null;
